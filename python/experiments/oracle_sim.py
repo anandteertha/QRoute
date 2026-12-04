@@ -338,6 +338,42 @@ def run_oracle_offline(arms: dict[str, Arm], budget: float) -> float:
     return mean_j(arms)
 
 
+def run_noisy_oracle_online(
+    arms: dict[str, Arm],
+    budget: float,
+    rng: random.Random,
+    *,
+    noise_std: float,
+) -> float:
+    """Like oracle_online, but next-trial J is observed with Gaussian noise."""
+    order = [cid for cid, a in arms.items() if not a.skip]
+    target = budget / max(1, len(arms))
+    while True:
+        used = sum(a.spent for a in arms.values())
+        remaining = budget - used
+        improving = []
+        wasting = []
+        for cid in order:
+            tr = arms[cid].peek()
+            if tr is None or float(tr["charge_ms"]) > remaining:
+                continue
+            noisy_j = float(tr["j"]) + rng.gauss(0.0, noise_std)
+            delta = max(0.0, arms[cid].incumbent_j - noisy_j)
+            if delta > 1e-15:
+                improving.append((delta / max(float(tr["charge_ms"]), 1.0), delta, cid))
+            else:
+                wasting.append(cid)
+        if improving:
+            improving.sort(reverse=True)
+            arms[improving[0][2]].take()
+            continue
+        if not wasting:
+            break
+        chosen = max(wasting, key=lambda c: (target - arms[c].spent, -order.index(c)))
+        arms[chosen].take()
+    return mean_j(arms)
+
+
 def run_oracle_online(arms: dict[str, Arm], budget: float) -> float:
     """Fair online oracle: must consume each circuit's seed stream in order.
 
@@ -413,6 +449,15 @@ def evaluate(library: dict, multiplier: float, seeds: int) -> dict[str, Any]:
             "explore_then_focus": run_explore_then_focus(clone_arms(library), budget),
             "oracle_offline": run_oracle_offline(clone_arms(library), budget),
             "oracle_online": run_oracle_online(clone_arms(library), budget),
+            "noisy_oracle_0.05": run_noisy_oracle_online(
+                clone_arms(library), budget, random.Random(seed + 17), noise_std=0.05
+            ),
+            "noisy_oracle_0.10": run_noisy_oracle_online(
+                clone_arms(library), budget, random.Random(seed + 19), noise_std=0.10
+            ),
+            "noisy_oracle_0.20": run_noisy_oracle_online(
+                clone_arms(library), budget, random.Random(seed + 23), noise_std=0.20
+            ),
             "stage_a_only": mean_j(clone_arms(library)),
             "utopia_best_each": mean_j(arms_utopia),
         }
@@ -436,6 +481,9 @@ def evaluate(library: dict, multiplier: float, seeds: int) -> dict[str, Any]:
         "fixed_bonus3",
         "explore_then_focus",
         "oracle_online",
+        "noisy_oracle_0.05",
+        "noisy_oracle_0.10",
+        "noisy_oracle_0.20",
         "oracle_offline",
         "utopia_best_each",
     ]

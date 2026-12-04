@@ -24,6 +24,10 @@ pub struct TrialConfig {
     pub lookahead: usize,
     #[serde(default = "default_lambda")]
     pub lambda: f64,
+    #[serde(default)]
+    pub max_twoq_exec: Option<usize>,
+    #[serde(default)]
+    pub max_swaps: Option<usize>,
 }
 
 fn default_heuristic() -> String {
@@ -103,6 +107,8 @@ pub fn run_trial(
     router_cfg.seed = cfg.seed;
     router_cfg.lookahead = cfg.lookahead;
     router_cfg.lambda = cfg.lambda;
+    router_cfg.max_twoq_exec = cfg.max_twoq_exec;
+    router_cfg.max_swaps = cfg.max_swaps;
     // heuristic currently selects the SABRE-inspired frontier policy only.
     let _ = cfg.heuristic.as_str();
 

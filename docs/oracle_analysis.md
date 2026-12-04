@@ -35,7 +35,8 @@ Builders: `python -m experiments.trial_library`, `python -m experiments.oracle_s
 2. **Fair online headroom is small but real** (oracle_online − fixed ≈ −0.05 at 4×): knowing which circuit’s *next* seed improves helps.
 3. **No simple online heuristic beaten fixed at 4×** among: adaptive, gap, plateau, focus-worst, stay-on-winner, explore-then-focus. Several are harmful.
 4. At **8×**, adaptive / stay-on-winner / online-oracle converge (~2.486) and only barely beat fixed (2.491).
-5. **MVP recommendation:** default to **fixed** equal shares for deployment claims; keep adaptive as a researched baseline; treat ≥5% adaptive wins as requiring either a better foresight proxy or a different workload.
+5. **Noisy foresight still wins** (σ≤0.20 ≈ oracle_online); early-stop routing probes do **not** provide that signal — see [`foresight.md`](foresight.md).
+6. **MVP recommendation:** default to **fixed** equal shares for deployment claims; keep adaptive as a researched baseline; treat ≥5% adaptive wins as requiring a real next-trial \(J\) predictor or a different workload.
 
 ## Commands
 

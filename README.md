@@ -71,6 +71,9 @@ python -m experiments.seed_variance --circuits benchmarks/circuits/pilot_batch_1
 # Offline trial library + oracle / policy simulation
 python -m experiments.trial_library --trials 32
 python -m experiments.oracle_sim --multiplier 4
+
+# Early-stop foresight probe study
+python -m experiments.probe_foresight --trials 24 --probe-swaps 20
 ```
 
 Raw pilot outputs: `benchmarks/results/pilot*` (gitignored). Decision write-up is committed under `docs/`.

@@ -102,6 +102,8 @@ def run_rust_trials_batch(
     *,
     heuristic: str = "basic",
     bin_path: Path | None = None,
+    max_twoq_exec: int | None = None,
+    max_swaps: int | None = None,
 ) -> list[TrialResult]:
     """Run many trials in one `qroute trials` process.
 
@@ -117,14 +119,17 @@ def run_rust_trials_batch(
     hw_path = tmp_dir / f"hardware_{stamp}.json"
     payload_jobs = []
     for circuit, seed, layout in jobs:
-        payload_jobs.append(
-            {
-                "circuit": _circuit_to_json_obj(circuit),
-                "seed": int(seed),
-                "initial_layout": {str(k): int(v) for k, v in layout.items()},
-                "heuristic": heuristic,
-            }
-        )
+        job = {
+            "circuit": _circuit_to_json_obj(circuit),
+            "seed": int(seed),
+            "initial_layout": {str(k): int(v) for k, v in layout.items()},
+            "heuristic": heuristic,
+        }
+        if max_twoq_exec is not None:
+            job["max_twoq_exec"] = int(max_twoq_exec)
+        if max_swaps is not None:
+            job["max_swaps"] = int(max_swaps)
+        payload_jobs.append(job)
     jobs_path.write_text(json.dumps({"jobs": payload_jobs}), encoding="utf-8")
     hw_path.write_text(json.dumps(_hardware_to_json_obj(hardware)), encoding="utf-8")
 

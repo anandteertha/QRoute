@@ -255,70 +255,25 @@ def run_scheduler(
     order = [c.id for c in circuits]
     hot_cid: str | None = None
     hot_left = 0
+    batched_stage_b = False
 
-    # Stage B — optional second pass then adaptive/fixed/random allocation.
-    while True:
-        remaining = config.cpu_ms - used_cpu
-        if remaining <= 0:
-            break
-        if dispatch_count >= config.max_extra_trials:
-            notes.append(f"stopped after max_extra_trials={config.max_extra_trials}")
-            break
-
-        # Eligible if predicted cost fits a conservative reserve.
-        eligible = []
-        for cid in order:
-            tau_hat = max(incumbents[cid].ema_tau, config.tau_min_ms)
-            if tau_hat <= remaining:
-                if _skip_further_trials(incumbents[cid]):
-                    continue
-                eligible.append(cid)
-        if not eligible:
-            notes.append("no eligible circuits within remaining budget reserve")
-            break
-
-        if (
-            config.policy == "stay_on_winner"
-            and hot_cid in eligible
-            and hot_left > 0
-        ):
-            chosen = hot_cid
-            hot_left -= 1
-        else:
-            chosen = _choose_circuit(
-                policy="fixed" if config.policy == "stay_on_winner" else config.policy,
-                eligible=eligible,
-                incumbents=incumbents,
-                rng=rng,
-                dispatch_count=dispatch_count,
-                kappa=config.kappa,
-                tau_min_ms=config.tau_min_ms,
-                explore_every=config.explore_every,
-                fixed_shares=_fixed_targets(order, config, used_cpu, mean_tau),
-            )
-            if config.policy == "stay_on_winner":
-                hot_cid, hot_left = None, 0
+    def _commit_result(chosen: str, result: TrialResult, *, eligible: list[str], remaining: float) -> None:
+        nonlocal used_cpu, dispatch_count, hot_cid, hot_left
+        charge = _charge_ms(result, config.tau_min_ms)
+        used_cpu += charge
         decisions.append(
             {
                 "dispatch": dispatch_count,
                 "chosen": chosen,
                 "eligible": list(eligible),
-                "priority": _priority(chosen, incumbents, dispatch_count, config.kappa, config.tau_min_ms)
+                "priority": _priority(
+                    chosen, incumbents, dispatch_count, config.kappa, config.tau_min_ms
+                )
                 if config.policy.startswith("adaptive")
                 else None,
                 "remaining_cpu_ms": remaining,
             }
         )
-
-        circuit = circuit_by_id[chosen]
-        trial_index = next_index[chosen]
-        t0 = time.process_time()
-        result = do_trial(circuit, trial_index)
-        next_index[chosen] = trial_index + 1
-        charge = _charge_ms(result, config.tau_min_ms)
-        used_cpu += charge
-        sched_overhead += max(0.0, (time.process_time() - t0) * 1000.0 - charge)
-
         inc = incumbents[chosen]
         old_j = inc.result.metrics.j
         delta = max(0.0, old_j - result.metrics.j)
@@ -342,7 +297,6 @@ def run_scheduler(
         inc.last_delta = delta
         inc.ema_delta = (1 - a) * inc.ema_delta + a * delta
         inc.ema_tau = (1 - a) * inc.ema_tau + a * charge
-
         records.append(
             trial_to_record(
                 result,
@@ -352,6 +306,114 @@ def run_scheduler(
             )
         )
         dispatch_count += 1
+
+    # Stage B — optional second pass then adaptive/fixed/random allocation.
+    while True:
+        remaining = config.cpu_ms - used_cpu
+        if remaining <= 0:
+            break
+        if dispatch_count >= config.max_extra_trials:
+            notes.append(f"stopped after max_extra_trials={config.max_extra_trials}")
+            break
+
+        # Eligible if predicted cost fits a conservative reserve.
+        eligible = []
+        for cid in order:
+            tau_hat = max(incumbents[cid].ema_tau, config.tau_min_ms)
+            if tau_hat <= remaining:
+                if _skip_further_trials(incumbents[cid]):
+                    continue
+                eligible.append(cid)
+        if not eligible:
+            notes.append("no eligible circuits within remaining budget reserve")
+            break
+
+        # Batch one trial per eligible circuit for equal-share-like policies on Rust.
+        if (
+            trial_fn is None
+            and config.trial_backend == "rust"
+            and config.policy in {"fixed", "round_robin"}
+        ):
+            from .rust_adapter import run_rust_trials_batch
+
+            if config.policy == "round_robin":
+                rot = dispatch_count % len(eligible)
+                picks = eligible[rot:] + eligible[:rot]
+            else:
+                shares = _fixed_targets(order, config, used_cpu, mean_tau)
+                picks = sorted(
+                    eligible,
+                    key=lambda c: (shares[c] - incumbents[c].spent_cpu_ms, -eligible.index(c)),
+                    reverse=True,
+                )
+            # Pack one pull each while predicted cost fits.
+            packed: list[str] = []
+            pred = 0.0
+            for cid in picks:
+                tau_hat = max(incumbents[cid].ema_tau, config.tau_min_ms)
+                if pred + tau_hat > remaining:
+                    continue
+                packed.append(cid)
+                pred += tau_hat
+                if dispatch_count + len(packed) >= config.max_extra_trials:
+                    break
+            if not packed:
+                break
+            jobs = []
+            for cid in packed:
+                c = circuit_by_id[cid]
+                t_idx = next_index[cid]
+                jobs.append((c, _seed_stream(config.root_seed, cid, t_idx), layouts[cid]))
+                next_index[cid] = t_idx + 1
+            t0 = time.process_time()
+            batch_results = run_rust_trials_batch(jobs, hardware, heuristic=config.heuristic)
+            batch_overhead = max(0.0, (time.process_time() - t0) * 1000.0)
+            charged = 0.0
+            for cid, result in zip(packed, batch_results):
+                before = used_cpu
+                _commit_result(cid, result, eligible=eligible, remaining=remaining)
+                charged += used_cpu - before
+            sched_overhead += max(0.0, batch_overhead - charged)
+            if not batched_stage_b:
+                notes.append("rust Stage-B batched rounds for fixed/round_robin")
+                batched_stage_b = True
+            if used_cpu > config.cpu_ms:
+                notes.append(f"soft budget overrun by {used_cpu - config.cpu_ms:.3f} ms")
+                break
+            continue
+
+        if (
+            config.policy == "stay_on_winner"
+            and hot_cid in eligible
+            and hot_left > 0
+        ):
+            chosen = hot_cid
+            hot_left -= 1
+        else:
+            chosen = _choose_circuit(
+                policy="fixed" if config.policy == "stay_on_winner" else config.policy,
+                eligible=eligible,
+                incumbents=incumbents,
+                rng=rng,
+                dispatch_count=dispatch_count,
+                kappa=config.kappa,
+                tau_min_ms=config.tau_min_ms,
+                explore_every=config.explore_every,
+                fixed_shares=_fixed_targets(order, config, used_cpu, mean_tau),
+            )
+            if config.policy == "stay_on_winner":
+                hot_cid, hot_left = None, 0
+
+        circuit = circuit_by_id[chosen]
+        trial_index = next_index[chosen]
+        t0 = time.process_time()
+        result = do_trial(circuit, trial_index)
+        next_index[chosen] = trial_index + 1
+        charge_wall = max(0.0, (time.process_time() - t0) * 1000.0)
+        before = used_cpu
+        _commit_result(chosen, result, eligible=eligible, remaining=remaining)
+        charged = used_cpu - before
+        sched_overhead += max(0.0, charge_wall - charged)
 
         if used_cpu > config.cpu_ms:
             notes.append(f"soft budget overrun by {used_cpu - config.cpu_ms:.3f} ms")

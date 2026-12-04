@@ -37,8 +37,12 @@ See [`oracle_analysis.md`](oracle_analysis.md). On a 32-trial library:
 - **No heuristic beaten fixed at 4×** (adaptive/gap/stay-on-winner/…)
 - MVP default recommendation: **`fixed`**
 
+## Foresight follow-up
+
+See [`foresight.md`](foresight.md): early-stop probes fail to rank seeds; noisy oracle shows σ≈0.2 would be enough if we had a predictor. Rust Stage-B **fixed/round_robin** now batches rounds.
+
 ## Next
 
-1. Seek a cheap foresight proxy that approaches oracle_online without reordering.
-2. Stage-B multi-trial batching / persistent worker for cleaner timing.
-3. Held-out topologies only after an online policy beats fixed on the library *and* a live resmoke.
+1. Alternative predictors (learned models on richer features, or a second independent cheap heuristic family) — only if they beat fixed in library sim *after* charging probe cost.
+2. Optional persistent Rust worker for adaptive Stage-B (still one decision at a time).
+3. Write-up / resume framing: router + reproducible negative scheduler result under honest oracles.

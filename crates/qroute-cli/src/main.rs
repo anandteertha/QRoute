@@ -71,6 +71,10 @@ struct TrialJob {
     initial_layout: Option<HashMap<String, usize>>,
     #[serde(default)]
     heuristic: Option<String>,
+    #[serde(default)]
+    max_twoq_exec: Option<usize>,
+    #[serde(default)]
+    max_swaps: Option<usize>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -165,6 +169,8 @@ fn trial(
         initial_layout,
         lookahead: 20,
         lambda: 0.5,
+        max_twoq_exec: None,
+        max_swaps: None,
     };
     let result = run_trial(&circuit, &hw, &cfg)?;
     println!("{}", serde_json::to_string_pretty(&result)?);
@@ -186,6 +192,8 @@ fn compile_batch(
             initial_layout: None,
             lookahead: 20,
             lambda: 0.5,
+            max_twoq_exec: None,
+            max_swaps: None,
         };
         out.push(run_trial(c, &hw, &cfg)?);
     }
@@ -209,6 +217,8 @@ fn trials_batch(
             initial_layout: job.initial_layout,
             lookahead: 20,
             lambda: 0.5,
+            max_twoq_exec: job.max_twoq_exec,
+            max_swaps: job.max_swaps,
         };
         out.push(run_trial(&job.circuit, &hw, &cfg)?);
     }

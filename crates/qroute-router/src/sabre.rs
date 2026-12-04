@@ -22,6 +22,11 @@ pub struct RouterConfig {
     pub max_iterations: usize,
     pub weights: (f64, f64, f64),
     pub nominal_cx_error: f64,
+    /// If set, stop after this many *logical* two-qubit gates have executed
+    /// (SWAPs do not count). Used as a cheap foresight probe.
+    pub max_twoq_exec: Option<usize>,
+    /// If set, stop after this many SWAP insertions (seed-sensitive foresight).
+    pub max_swaps: Option<usize>,
 }
 
 impl Default for RouterConfig {
@@ -36,6 +41,8 @@ impl Default for RouterConfig {
             max_iterations: 100_000,
             weights: DEFAULT_WEIGHTS,
             nominal_cx_error: 0.01,
+            max_twoq_exec: None,
+            max_swaps: None,
         }
     }
 }
@@ -109,6 +116,8 @@ pub fn route(
     let mut swap_count = 0usize;
     let mut swaps_since_progress = 0usize;
     let mut iterations = 0usize;
+    let mut twoq_executed = 0usize;
+    let mut probe_stopped = false;
 
     while done.iter().any(|d| !*d) {
         iterations += 1;
@@ -140,13 +149,29 @@ pub fn route(
                 if !can_execute(&dag.nodes[idx], &mapping, hardware) {
                     continue;
                 }
+                let is_twoq = dag.nodes[idx].kind == OpKind::TwoQ;
                 emit_gate(&dag.nodes[idx], &mapping, &mut emitted);
                 complete_node(idx, &dag, &mut remaining, &mut done, &mut ready);
                 progressed = true;
                 swaps_since_progress = 0;
+                if is_twoq {
+                    twoq_executed += 1;
+                    if let Some(limit) = cfg.max_twoq_exec {
+                        if twoq_executed >= limit {
+                            probe_stopped = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            if probe_stopped {
+                break;
             }
         }
 
+        if probe_stopped {
+            break;
+        }
         if done.iter().all(|d| *d) {
             break;
         }
@@ -240,6 +265,12 @@ pub fn route(
             hardware,
         )?;
         swaps_since_progress += 1;
+        if let Some(limit) = cfg.max_swaps {
+            if swap_count >= limit {
+                probe_stopped = true;
+                break;
+            }
+        }
     }
 
     let (n2, d2, l_cost) = summarize_emitted(&emitted, hardware);
@@ -260,7 +291,11 @@ pub fn route(
         final_mapping: mapping,
         metrics,
         swap_count,
-        status: "ok".into(),
+        status: if probe_stopped {
+            "probe".into()
+        } else {
+            "ok".into()
+        },
     })
 }
 
