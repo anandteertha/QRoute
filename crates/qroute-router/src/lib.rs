@@ -36,6 +36,12 @@ fn default_lambda() -> f64 {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct EmittedOpJson {
+    pub kind: String,
+    pub qubits: Vec<usize>,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct TrialResultJson {
     pub circuit_id: String,
     pub seed: u64,
@@ -52,6 +58,7 @@ pub struct TrialResultJson {
     pub initial_layout: HashMap<String, usize>,
     pub final_layout: HashMap<String, usize>,
     pub routed_ops: usize,
+    pub emitted: Vec<EmittedOpJson>,
 }
 
 fn layout_to_string_keys(layout: &HashMap<usize, usize>) -> HashMap<String, usize> {
@@ -120,6 +127,14 @@ pub fn run_trial(
         initial_layout: layout_to_string_keys(&outcome.initial.to_layout()),
         final_layout: layout_to_string_keys(&outcome.final_mapping.to_layout()),
         routed_ops: outcome.emitted.len(),
+        emitted: outcome
+            .emitted
+            .iter()
+            .map(|op| EmittedOpJson {
+                kind: op.kind.clone(),
+                qubits: op.qubits.clone(),
+            })
+            .collect(),
     })
 }
 

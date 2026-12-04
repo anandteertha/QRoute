@@ -34,8 +34,12 @@ Fixtures added: `pilot_batch_8q.json`, `line16.json`, `heavyhex_like16.json`.
 - Stage-B skips circuits whose Stage-A incumbent has `status=ok_no_2q` **or** `swap_count==0` under the fixed initial layout.
 - Stage-A on the Rust backend uses `qroute trials` (one process for the whole batch) to cut spawn overhead; Stage-B still dispatches per trial.
 
+## Semantic checks
+
+Python `qroute_py.semantic` rebuilds the Rust `emitted` op list and checks process fidelity ≥ 1−ε after undoing the final layout (`easy_line4`, `ghz4` pass).
+
 ## Next
 
-1. Semantic / property tests (Aer operator checks on tiny circuits; random connected graphs).
+1. Broader property tests (random connected graphs; more circuit families).
 2. Optional Stage-B batching / release binary defaults for lower overhead.
 3. Harder workloads with real seed-to-seed \(J\) variance before claiming scheduler gains.
