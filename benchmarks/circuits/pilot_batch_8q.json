@@ -1,0 +1,94 @@
+{
+  "circuits": [
+    {
+      "id": "ghz8",
+      "num_logical": 8,
+      "ops": [
+        {"id": "h0", "kind": "h", "qubits": [0]},
+        {"id": "cx01", "kind": "cx", "qubits": [0, 1]},
+        {"id": "cx02", "kind": "cx", "qubits": [0, 2]},
+        {"id": "cx03", "kind": "cx", "qubits": [0, 3]},
+        {"id": "cx04", "kind": "cx", "qubits": [0, 4]},
+        {"id": "cx05", "kind": "cx", "qubits": [0, 5]},
+        {"id": "cx06", "kind": "cx", "qubits": [0, 6]},
+        {"id": "cx07", "kind": "cx", "qubits": [0, 7]}
+      ]
+    },
+    {
+      "id": "qaoa_ring8",
+      "num_logical": 8,
+      "ops": [
+        {"id": "h0", "kind": "h", "qubits": [0]},
+        {"id": "h1", "kind": "h", "qubits": [1]},
+        {"id": "h2", "kind": "h", "qubits": [2]},
+        {"id": "h3", "kind": "h", "qubits": [3]},
+        {"id": "h4", "kind": "h", "qubits": [4]},
+        {"id": "h5", "kind": "h", "qubits": [5]},
+        {"id": "h6", "kind": "h", "qubits": [6]},
+        {"id": "h7", "kind": "h", "qubits": [7]},
+        {"id": "cx01", "kind": "cx", "qubits": [0, 1]},
+        {"id": "rz1", "kind": "rz", "qubits": [1], "params": [0.4]},
+        {"id": "cx01b", "kind": "cx", "qubits": [0, 1]},
+        {"id": "cx12", "kind": "cx", "qubits": [1, 2]},
+        {"id": "rz2", "kind": "rz", "qubits": [2], "params": [0.4]},
+        {"id": "cx12b", "kind": "cx", "qubits": [1, 2]},
+        {"id": "cx23", "kind": "cx", "qubits": [2, 3]},
+        {"id": "rz3", "kind": "rz", "qubits": [3], "params": [0.4]},
+        {"id": "cx23b", "kind": "cx", "qubits": [2, 3]},
+        {"id": "cx34", "kind": "cx", "qubits": [3, 4]},
+        {"id": "rz4", "kind": "rz", "qubits": [4], "params": [0.4]},
+        {"id": "cx34b", "kind": "cx", "qubits": [3, 4]},
+        {"id": "cx45", "kind": "cx", "qubits": [4, 5]},
+        {"id": "rz5", "kind": "rz", "qubits": [5], "params": [0.4]},
+        {"id": "cx45b", "kind": "cx", "qubits": [4, 5]},
+        {"id": "cx56", "kind": "cx", "qubits": [5, 6]},
+        {"id": "rz6", "kind": "rz", "qubits": [6], "params": [0.4]},
+        {"id": "cx56b", "kind": "cx", "qubits": [5, 6]},
+        {"id": "cx67", "kind": "cx", "qubits": [6, 7]},
+        {"id": "rz7", "kind": "rz", "qubits": [7], "params": [0.4]},
+        {"id": "cx67b", "kind": "cx", "qubits": [6, 7]},
+        {"id": "cx70", "kind": "cx", "qubits": [7, 0]},
+        {"id": "rz0", "kind": "rz", "qubits": [0], "params": [0.4]},
+        {"id": "cx70b", "kind": "cx", "qubits": [7, 0]}
+      ]
+    },
+    {
+      "id": "random_layer8",
+      "num_logical": 8,
+      "ops": [
+        {"id": "h0", "kind": "h", "qubits": [0]},
+        {"id": "h1", "kind": "h", "qubits": [1]},
+        {"id": "h2", "kind": "h", "qubits": [2]},
+        {"id": "h3", "kind": "h", "qubits": [3]},
+        {"id": "h4", "kind": "h", "qubits": [4]},
+        {"id": "h5", "kind": "h", "qubits": [5]},
+        {"id": "h6", "kind": "h", "qubits": [6]},
+        {"id": "h7", "kind": "h", "qubits": [7]},
+        {"id": "cx07", "kind": "cx", "qubits": [0, 7]},
+        {"id": "cx16", "kind": "cx", "qubits": [1, 6]},
+        {"id": "cx25", "kind": "cx", "qubits": [2, 5]},
+        {"id": "cx34", "kind": "cx", "qubits": [3, 4]},
+        {"id": "cx04", "kind": "cx", "qubits": [0, 4]},
+        {"id": "cx15", "kind": "cx", "qubits": [1, 5]},
+        {"id": "cx26", "kind": "cx", "qubits": [2, 6]},
+        {"id": "cx37", "kind": "cx", "qubits": [3, 7]},
+        {"id": "cx02", "kind": "cx", "qubits": [0, 2]},
+        {"id": "cx13", "kind": "cx", "qubits": [1, 3]}
+      ]
+    },
+    {
+      "id": "easy_line8",
+      "num_logical": 8,
+      "ops": [
+        {"id": "h0", "kind": "h", "qubits": [0]},
+        {"id": "cx01", "kind": "cx", "qubits": [0, 1]},
+        {"id": "cx12", "kind": "cx", "qubits": [1, 2]},
+        {"id": "cx23", "kind": "cx", "qubits": [2, 3]},
+        {"id": "cx34", "kind": "cx", "qubits": [3, 4]},
+        {"id": "cx45", "kind": "cx", "qubits": [4, 5]},
+        {"id": "cx56", "kind": "cx", "qubits": [5, 6]},
+        {"id": "cx67", "kind": "cx", "qubits": [6, 7]}
+      ]
+    }
+  ]
+}

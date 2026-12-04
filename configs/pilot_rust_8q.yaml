@@ -1,0 +1,14 @@
+# Expanded E2 smoke: 8-logical circuits on line16 with Rust trials.
+name: qroute-pilot-e2-rust-8q
+hardware: benchmarks/hardware/line16.json
+circuits: benchmarks/circuits/pilot_batch_8q.json
+policies: [fixed, random, adaptive]
+root_seeds: [0, 1, 2]
+budget_multipliers: [2.0, 4.0]
+heuristic: basic
+trial_backend: rust
+weights: [0.4, 0.2, 0.4]
+kappa: 0.05
+ema_alpha: 0.3
+explore_every: 10
+out_dir: benchmarks/results/pilot_rust_8q

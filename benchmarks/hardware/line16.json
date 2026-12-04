@@ -1,0 +1,22 @@
+{
+  "id": "line16",
+  "profile_id": "synthetic-line16-uniform",
+  "num_physical": 16,
+  "edges": [
+    {"u": 0, "v": 1, "cx_error": 0.01},
+    {"u": 1, "v": 2, "cx_error": 0.01},
+    {"u": 2, "v": 3, "cx_error": 0.01},
+    {"u": 3, "v": 4, "cx_error": 0.01},
+    {"u": 4, "v": 5, "cx_error": 0.01},
+    {"u": 5, "v": 6, "cx_error": 0.01},
+    {"u": 6, "v": 7, "cx_error": 0.01},
+    {"u": 7, "v": 8, "cx_error": 0.01},
+    {"u": 8, "v": 9, "cx_error": 0.01},
+    {"u": 9, "v": 10, "cx_error": 0.01},
+    {"u": 10, "v": 11, "cx_error": 0.01},
+    {"u": 11, "v": 12, "cx_error": 0.01},
+    {"u": 12, "v": 13, "cx_error": 0.01},
+    {"u": 13, "v": 14, "cx_error": 0.01},
+    {"u": 14, "v": 15, "cx_error": 0.01}
+  ]
+}

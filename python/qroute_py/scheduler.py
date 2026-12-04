@@ -75,6 +75,19 @@ class ScheduleResult:
 TrialFn = Callable[[Circuit, Hardware, int, dict[int, int]], TrialResult]
 
 
+def _skip_further_trials(inc: Incumbent) -> bool:
+    """Skip Stage-B search when no further improvement is plausible.
+
+    Spec: skip provably optimal or no-two-qubit cases. With a *fixed* initial
+    layout, a Stage-A route that inserts zero SWAPs already satisfies the
+    coupling map; extra seeded trials cannot reduce native 2q count below that
+    incumbent and mostly burn budget (seen on easy_line*).
+    """
+    if inc.result.status == "ok_no_2q":
+        return True
+    return inc.result.metrics.swap_count == 0
+
+
 def _default_trial(
     circuit: Circuit,
     hardware: Hardware,
@@ -206,8 +219,7 @@ def run_scheduler(
         for cid in order:
             tau_hat = max(incumbents[cid].ema_tau, config.tau_min_ms)
             if tau_hat <= remaining:
-                # Skip only provably no-2q cases.
-                if incumbents[cid].result.status == "ok_no_2q":
+                if _skip_further_trials(incumbents[cid]):
                     continue
                 eligible.append(cid)
         if not eligible:

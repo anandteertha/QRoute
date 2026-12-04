@@ -11,8 +11,30 @@
 
 18 runs on the same 4-qubit toy batch. All policies tied at mean \(J \approx 2.021\) (mandatory ≈ 63.5 ms with subprocess overhead). No adaptive advantage — consistent with Week-1: toy instances are too small / too often zero-gain for scheduler signal.
 
+## Expanded E2 smoke (`configs/pilot_rust_8q.yaml`)
+
+8-logical circuits on `line16` (ghz / QAOA-ring / random-layer / easy-line). 18 runs.
+
+After skipping Stage-B on 0-SWAP / no-2q incumbents (was burning extras on `easy_line*`):
+
+| Policy @ budget | Mean \(J\) |
+| --- | ---: |
+| fixed/random @ 2× | 3.143 |
+| adaptive @ 2× | 3.145 |
+| fixed @ 4× | 3.140 |
+| random @ 4× | 3.137 |
+| adaptive @ 4× | 3.143 |
+
+Still no adaptive win, but baselines improve slightly once budget is not wasted on already-legal circuits. Seeded Rust trials move \(J\) only a little on this set.
+
+Fixtures added: `pilot_batch_8q.json`, `line16.json`, `heavyhex_like16.json`.
+
+## Scheduler fix
+
+Stage-B now skips circuits whose Stage-A incumbent has `status=ok_no_2q` **or** `swap_count==0` under the fixed initial layout (spec: skip provably optimal / no-2q).
+
 ## Next
 
-1. Larger fixtures (8/16 logical qubits; grid + sparse topologies).
-2. Semantic / property tests (operator equality on tiny circuits; random graph termination).
-3. Profile Rust vs Qiskit per-trial cost; only then expand adaptive comparisons.
+1. Semantic / property tests (Aer operator checks on tiny circuits; random connected graphs).
+2. Cut subprocess overhead (keep-alive / multi-trial CLI) so budgets measure routing work, not process spawn.
+3. Harder workloads with real seed-to-seed \(J\) variance before claiming scheduler gains.

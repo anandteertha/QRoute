@@ -21,8 +21,9 @@ def test_adaptive_scheduler_smoke():
     assert result.feasible
     assert len(result.incumbents) == len(circuits)
     assert all(inc.result.metrics.j >= 0 for inc in result.incumbents.values())
-    # no_2q should not receive extra trials
+    # no_2q and topology-easy (0-SWAP) circuits should not receive extra trials
     assert result.incumbents["no_2q"].n_extra == 0
+    assert result.incumbents["easy_line4"].n_extra == 0
     assert sum(inc.n_extra for inc in result.incumbents.values()) >= 1
 
 

@@ -54,3 +54,4 @@ def test_scheduler_with_rust_backend_smoke():
     )
     assert result.feasible
     assert result.incumbents["no_2q"].n_extra == 0
+    assert result.incumbents["easy_line4"].n_extra == 0
