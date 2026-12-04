@@ -1,0 +1,18 @@
+[package]
+name = "qroute-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "QRoute command-line interface"
+
+[[bin]]
+name = "qroute"
+path = "src/main.rs"
+
+[dependencies]
+clap = { workspace = true }
+qroute-core = { workspace = true }
+qroute-router = { workspace = true }
+serde_json = { workspace = true }

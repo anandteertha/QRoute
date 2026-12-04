@@ -19,9 +19,10 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Build / Rust (future)
+# Build / Rust
 /target/
 Cargo.lock.bak
+# Keep Cargo.lock committed for reproducible CLI builds.
 
 # Experiment outputs (keep fixtures; ignore large runs)
 runs/

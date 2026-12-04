@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/qroute-core",
+    "crates/qroute-router",
+    "crates/qroute-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Anandteertha Rao"]
+repository = "https://github.com/anandteertha/QRoute"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+clap = { version = "4", features = ["derive"] }
+qroute-core = { path = "crates/qroute-core" }
+qroute-router = { path = "crates/qroute-router" }
