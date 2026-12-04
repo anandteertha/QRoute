@@ -1,0 +1,65 @@
+{
+  "circuits": [
+    {
+      "id": "ghz4",
+      "num_logical": 4,
+      "ops": [
+        {"id": "h0", "kind": "h", "qubits": [0]},
+        {"id": "cx01", "kind": "cx", "qubits": [0, 1]},
+        {"id": "cx02", "kind": "cx", "qubits": [0, 2]},
+        {"id": "cx03", "kind": "cx", "qubits": [0, 3]}
+      ]
+    },
+    {
+      "id": "qft4",
+      "num_logical": 4,
+      "ops": [
+        {"id": "h0", "kind": "h", "qubits": [0]},
+        {"id": "cp01", "kind": "cz", "qubits": [1, 0]},
+        {"id": "h1", "kind": "h", "qubits": [1]},
+        {"id": "cp02", "kind": "cz", "qubits": [2, 0]},
+        {"id": "cp12", "kind": "cz", "qubits": [2, 1]},
+        {"id": "h2", "kind": "h", "qubits": [2]},
+        {"id": "cp03", "kind": "cz", "qubits": [3, 0]},
+        {"id": "cp13", "kind": "cz", "qubits": [3, 1]},
+        {"id": "cp23", "kind": "cz", "qubits": [3, 2]},
+        {"id": "h3", "kind": "h", "qubits": [3]}
+      ]
+    },
+    {
+      "id": "random_layer4",
+      "num_logical": 4,
+      "ops": [
+        {"id": "h0", "kind": "h", "qubits": [0]},
+        {"id": "h1", "kind": "h", "qubits": [1]},
+        {"id": "h2", "kind": "h", "qubits": [2]},
+        {"id": "h3", "kind": "h", "qubits": [3]},
+        {"id": "cx03", "kind": "cx", "qubits": [0, 3]},
+        {"id": "cx12", "kind": "cx", "qubits": [1, 2]},
+        {"id": "rz0", "kind": "rz", "qubits": [0], "params": [0.3]},
+        {"id": "cx02", "kind": "cx", "qubits": [0, 2]},
+        {"id": "cx13", "kind": "cx", "qubits": [1, 3]},
+        {"id": "cx01", "kind": "cx", "qubits": [0, 1]}
+      ]
+    },
+    {
+      "id": "easy_line4",
+      "num_logical": 4,
+      "ops": [
+        {"id": "h0", "kind": "h", "qubits": [0]},
+        {"id": "cx01", "kind": "cx", "qubits": [0, 1]},
+        {"id": "cx12", "kind": "cx", "qubits": [1, 2]},
+        {"id": "cx23", "kind": "cx", "qubits": [2, 3]}
+      ]
+    },
+    {
+      "id": "no_2q",
+      "num_logical": 3,
+      "ops": [
+        {"id": "h0", "kind": "h", "qubits": [0]},
+        {"id": "x1", "kind": "x", "qubits": [1]},
+        {"id": "rz2", "kind": "rz", "qubits": [2], "params": [1.1]}
+      ]
+    }
+  ]
+}

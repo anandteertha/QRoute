@@ -1,0 +1,8 @@
+# Pin to the CSC569 / local research environment used for the Python pilot.
+# Installed in C:\Users\anand\Development\quantum\csc569
+qiskit==2.5.2
+qiskit-aer==0.17.2
+numpy>=1.26
+matplotlib>=3.8
+PyYAML>=6.0
+pytest>=8.0

@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local env / secrets
+.env
+.env.*
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Build / Rust (future)
+/target/
+Cargo.lock.bak
+
+# Experiment outputs (keep fixtures; ignore large runs)
+runs/
+benchmarks/results/*
+!benchmarks/results/.gitkeep
+*.png
+!docs/**/*.png
+
+# Misc
+*.log
+.coverage
+htmlcov/

@@ -1,0 +1,370 @@
+"""Budget-aware compilation scheduler: fixed, random, and adaptive policies."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import hashlib
+import math
+import random
+import time
+from typing import Any, Callable, Literal
+
+from .ir import Circuit, Hardware
+from .qiskit_adapter import TrialResult, run_sabre_trial, trial_to_record, trivial_layout
+
+
+PolicyName = Literal["fixed", "random", "adaptive", "round_robin", "adaptive_no_explore"]
+
+
+@dataclass
+class Incumbent:
+    result: TrialResult
+    n_extra: int = 0
+    ema_delta: float = 0.0
+    ema_tau: float = 0.0
+    last_delta: float = 0.0
+
+
+@dataclass
+class ScheduleConfig:
+    cpu_ms: float
+    policy: PolicyName = "adaptive"
+    root_seed: int = 42
+    workers: int = 1
+    kappa: float = 0.05
+    ema_alpha: float = 0.3
+    tau_min_ms: float = 1.0
+    explore_every: int = 10
+    heuristic: str = "basic"
+    weights: tuple[float, float, float] = (0.4, 0.2, 0.4)
+    # Safety cap so zero-resolution timers cannot create an infinite Stage-B loop.
+    max_extra_trials: int = 10_000
+
+
+def _charge_ms(result: TrialResult, tau_min_ms: float) -> float:
+    """Bill a trial against the budget.
+
+    Prefer process CPU time, but fall back to wall time when the OS timer
+    resolves to ~0 (common for short Sabre trials on Windows). Always charge
+    at least tau_min_ms so the budget is finite.
+    """
+    return max(float(result.cpu_ms), float(result.wall_ms), float(tau_min_ms))
+
+
+@dataclass
+class ScheduleResult:
+    policy: str
+    root_seed: int
+    budget_cpu_ms: float
+    used_cpu_ms: float
+    used_wall_ms: float
+    overhead_ms: float
+    incumbents: dict[str, Incumbent]
+    records: list[dict[str, Any]] = field(default_factory=list)
+    decisions: list[dict[str, Any]] = field(default_factory=list)
+    feasible: bool = True
+    notes: list[str] = field(default_factory=list)
+
+    def mean_j(self) -> float:
+        vals = [inc.result.metrics.j for inc in self.incumbents.values()]
+        return sum(vals) / max(1, len(vals))
+
+
+TrialFn = Callable[[Circuit, Hardware, int, dict[int, int]], TrialResult]
+
+
+def _default_trial(
+    circuit: Circuit,
+    hardware: Hardware,
+    seed: int,
+    initial_layout: dict[int, int],
+    *,
+    heuristic: str,
+    weights: tuple[float, float, float],
+) -> TrialResult:
+    return run_sabre_trial(
+        circuit,
+        hardware,
+        seed=seed,
+        initial_layout=initial_layout,
+        heuristic=heuristic,
+        weights=weights,
+    )
+
+
+def _seed_stream(root_seed: int, circuit_id: str, trial_index: int) -> int:
+    # Deterministic per-circuit seed stream independent of dispatch order.
+    # Use hashlib so results do not depend on PYTHONHASHSEED.
+    payload = f"{root_seed}:{circuit_id}:{trial_index}".encode("utf-8")
+    digest = hashlib.sha256(payload).hexdigest()
+    return int(digest[:8], 16) % (2**31 - 1)
+
+
+def run_scheduler(
+    circuits: list[Circuit],
+    hardware: Hardware,
+    config: ScheduleConfig,
+    *,
+    trial_fn: TrialFn | None = None,
+) -> ScheduleResult:
+    if config.workers != 1:
+        raise NotImplementedError("MVP scheduler is serial (workers=1)")
+
+    rng = random.Random(config.root_seed)
+    layouts = {
+        c.id: trivial_layout(c.num_logical, hardware.num_physical) for c in circuits
+    }
+
+    def do_trial(circuit: Circuit, trial_index: int) -> TrialResult:
+        seed = _seed_stream(config.root_seed, circuit.id, trial_index)
+        if trial_fn is None:
+            return _default_trial(
+                circuit,
+                hardware,
+                seed,
+                layouts[circuit.id],
+                heuristic=config.heuristic,
+                weights=config.weights,
+            )
+        return trial_fn(circuit, hardware, seed, layouts[circuit.id])
+
+    records: list[dict[str, Any]] = []
+    decisions: list[dict[str, Any]] = []
+    notes: list[str] = []
+    incumbents: dict[str, Incumbent] = {}
+
+    wall0 = time.perf_counter()
+    used_cpu = 0.0
+    sched_overhead = 0.0
+
+    # Stage A — one valid incumbent per circuit.
+    for circuit in circuits:
+        t0 = time.process_time()
+        result = do_trial(circuit, 0)
+        charge = _charge_ms(result, config.tau_min_ms)
+        used_cpu += charge
+        sched_overhead += max(0.0, (time.process_time() - t0) * 1000.0 - charge)
+        incumbents[circuit.id] = Incumbent(result=result, n_extra=0, ema_tau=charge)
+        records.append(
+            trial_to_record(
+                result,
+                old_j=None,
+                accepted=True,
+                cumulative_cpu_ms=used_cpu,
+            )
+        )
+
+    if used_cpu > config.cpu_ms:
+        notes.append("budget exhausted during mandatory initial routes")
+        return ScheduleResult(
+            policy=config.policy,
+            root_seed=config.root_seed,
+            budget_cpu_ms=config.cpu_ms,
+            used_cpu_ms=used_cpu,
+            used_wall_ms=(time.perf_counter() - wall0) * 1000.0,
+            overhead_ms=sched_overhead,
+            incumbents=incumbents,
+            records=records,
+            decisions=decisions,
+            feasible=False,
+            notes=notes,
+        )
+
+    # Estimate remaining trial cost from Stage A.
+    mean_tau = sum(inc.ema_tau for inc in incumbents.values()) / max(1, len(incumbents))
+    next_index = {c.id: 1 for c in circuits}
+    dispatch_count = 0
+    circuit_by_id = {c.id: c for c in circuits}
+    order = [c.id for c in circuits]
+
+    # Stage B — optional second pass then adaptive/fixed/random allocation.
+    while True:
+        remaining = config.cpu_ms - used_cpu
+        if remaining <= 0:
+            break
+        if dispatch_count >= config.max_extra_trials:
+            notes.append(f"stopped after max_extra_trials={config.max_extra_trials}")
+            break
+
+        # Eligible if predicted cost fits a conservative reserve.
+        eligible = []
+        for cid in order:
+            tau_hat = max(incumbents[cid].ema_tau, config.tau_min_ms)
+            if tau_hat <= remaining:
+                # Skip only provably no-2q cases.
+                if incumbents[cid].result.status == "ok_no_2q":
+                    continue
+                eligible.append(cid)
+        if not eligible:
+            notes.append("no eligible circuits within remaining budget reserve")
+            break
+
+        chosen = _choose_circuit(
+            policy=config.policy,
+            eligible=eligible,
+            incumbents=incumbents,
+            rng=rng,
+            dispatch_count=dispatch_count,
+            kappa=config.kappa,
+            tau_min_ms=config.tau_min_ms,
+            explore_every=config.explore_every,
+            fixed_shares=_fixed_targets(order, config, used_cpu, mean_tau),
+        )
+        decisions.append(
+            {
+                "dispatch": dispatch_count,
+                "chosen": chosen,
+                "eligible": list(eligible),
+                "remaining_cpu_ms": remaining,
+                "priority": _priority(chosen, incumbents, dispatch_count, config.kappa, config.tau_min_ms)
+                if config.policy.startswith("adaptive")
+                else None,
+            }
+        )
+
+        circuit = circuit_by_id[chosen]
+        trial_index = next_index[chosen]
+        t0 = time.process_time()
+        result = do_trial(circuit, trial_index)
+        next_index[chosen] = trial_index + 1
+        charge = _charge_ms(result, config.tau_min_ms)
+        used_cpu += charge
+        sched_overhead += max(0.0, (time.process_time() - t0) * 1000.0 - charge)
+
+        inc = incumbents[chosen]
+        old_j = inc.result.metrics.j
+        delta = max(0.0, old_j - result.metrics.j)
+        accepted = result.metrics.j < old_j - 1e-15
+        if accepted:
+            inc.result = result
+        inc.n_extra += 1
+        a = config.ema_alpha
+        inc.last_delta = delta
+        inc.ema_delta = (1 - a) * inc.ema_delta + a * delta
+        inc.ema_tau = (1 - a) * inc.ema_tau + a * charge
+
+        records.append(
+            trial_to_record(
+                result,
+                old_j=old_j,
+                accepted=accepted,
+                cumulative_cpu_ms=used_cpu,
+            )
+        )
+        dispatch_count += 1
+
+        if used_cpu > config.cpu_ms:
+            notes.append(f"soft budget overrun by {used_cpu - config.cpu_ms:.3f} ms")
+            break
+
+    return ScheduleResult(
+        policy=config.policy,
+        root_seed=config.root_seed,
+        budget_cpu_ms=config.cpu_ms,
+        used_cpu_ms=used_cpu,
+        used_wall_ms=(time.perf_counter() - wall0) * 1000.0,
+        overhead_ms=sched_overhead,
+        incumbents=incumbents,
+        records=records,
+        decisions=decisions,
+        feasible=True,
+        notes=notes,
+    )
+
+
+def _priority(
+    cid: str,
+    incumbents: dict[str, Incumbent],
+    n_total_extra: int,
+    kappa: float,
+    tau_min_ms: float,
+) -> float:
+    inc = incumbents[cid]
+    tau = max(inc.ema_tau, tau_min_ms)
+    exploit = inc.ema_delta / tau
+    explore = kappa * math.sqrt(math.log(1.0 + max(1, n_total_extra)) / (1.0 + inc.n_extra)) / tau
+    return exploit + explore
+
+
+def _choose_circuit(
+    *,
+    policy: PolicyName,
+    eligible: list[str],
+    incumbents: dict[str, Incumbent],
+    rng: random.Random,
+    dispatch_count: int,
+    kappa: float,
+    tau_min_ms: float,
+    explore_every: int,
+    fixed_shares: dict[str, float],
+) -> str:
+    if policy == "random":
+        return rng.choice(eligible)
+    if policy == "round_robin":
+        return eligible[dispatch_count % len(eligible)]
+    if policy == "fixed":
+        # Prefer circuits furthest below their equal CPU share target.
+        def deficit(cid: str) -> float:
+            spent = sum(
+                # approximate from ema_tau * trials
+                incumbents[cid].ema_tau * (1 + incumbents[cid].n_extra)
+                for _ in [0]
+            )
+            # Better: use cumulative from n_extra and first tau proxy.
+            approx = incumbents[cid].result.cpu_ms + incumbents[cid].n_extra * incumbents[cid].ema_tau
+            return fixed_shares[cid] - approx
+
+        return max(eligible, key=lambda cid: (deficit(cid), -eligible.index(cid)))
+    if policy in {"adaptive", "adaptive_no_explore"}:
+        if policy == "adaptive" and explore_every > 0 and dispatch_count % explore_every == 0:
+            # Bounded exploration floor: round-robin among eligible.
+            return eligible[dispatch_count % len(eligible)]
+        k = 0.0 if policy == "adaptive_no_explore" else kappa
+        scored = [
+            (
+                _priority(cid, incumbents, dispatch_count, k, tau_min_ms),
+                -eligible.index(cid),
+                cid,
+            )
+            for cid in eligible
+        ]
+        scored.sort(reverse=True)
+        return scored[0][2]
+    raise ValueError(f"unknown policy: {policy}")
+
+
+def _fixed_targets(
+    order: list[str],
+    config: ScheduleConfig,
+    used_cpu: float,
+    mean_tau: float,
+) -> dict[str, float]:
+    # Equal share of the full budget.
+    share = config.cpu_ms / max(1, len(order))
+    return {cid: share for cid in order}
+
+
+def summarize_result(result: ScheduleResult) -> dict[str, Any]:
+    return {
+        "policy": result.policy,
+        "root_seed": result.root_seed,
+        "budget_cpu_ms": result.budget_cpu_ms,
+        "used_cpu_ms": result.used_cpu_ms,
+        "used_wall_ms": result.used_wall_ms,
+        "overhead_ms": result.overhead_ms,
+        "feasible": result.feasible,
+        "mean_j": result.mean_j(),
+        "notes": result.notes,
+        "circuits": {
+            cid: {
+                "j": inc.result.metrics.j,
+                "n2": inc.result.metrics.n2,
+                "d2": inc.result.metrics.d2,
+                "swap_count": inc.result.metrics.swap_count,
+                "l_cost": inc.result.metrics.l_cost,
+                "n_extra": inc.n_extra,
+                "status": inc.result.status,
+            }
+            for cid, inc in result.incumbents.items()
+        },
+    }

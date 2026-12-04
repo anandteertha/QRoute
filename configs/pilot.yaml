@@ -1,0 +1,13 @@
+# Week-1 Python pilot configuration (preregistered).
+name: qroute-pilot-e1
+hardware: benchmarks/hardware/line8.json
+circuits: benchmarks/circuits/pilot_batch.json
+policies: [fixed, random, adaptive]
+root_seeds: [0, 1, 2, 3, 4]
+budget_multipliers: [2.0, 4.0]
+heuristic: basic
+weights: [0.4, 0.2, 0.4]
+kappa: 0.05
+ema_alpha: 0.3
+explore_every: 10
+out_dir: benchmarks/results/pilot
