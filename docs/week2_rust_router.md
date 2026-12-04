@@ -24,8 +24,12 @@
 
 See [`seed_variance.md`](seed_variance.md). Hard 16q circuits show std(\(J\)) ≈ 0.1–0.22 across seeds — finally a regime where allocation *could* help. Adaptive still does not win with current κ / EMA settings.
 
+## Ablation (16q @ 4×, 5 seeds)
+
+See [`ablation_16q.md`](ablation_16q.md). **fixed** best (2.431); best adaptive κ ≈ tied; **adaptive_no_explore** much worse (2.641). Exploration helps; current adaptive priority still does not beat equal shares.
+
 ## Next
 
-1. Ablations on 16q (`adaptive_no_explore`, round-robin, κ sweep) before declaring the heuristic dead.
-2. Stage-B multi-trial batching / persistent worker to charge routing time, not spawn time.
-3. Expand seeds (≥10) and held-out topologies once a κ setting looks promising.
+1. Improve the Stage-B signal (credit rare improvements more sharply; reduce wall-timer noise in τ).
+2. Stage-B multi-trial batching / persistent worker.
+3. Held-out topologies and ≥10 seeds only after a priority change beats fixed on the training 16q set.

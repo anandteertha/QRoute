@@ -56,51 +56,66 @@ def run_pilot(config_path: Path) -> dict[str, Any]:
     # Precompute mandatory-pass cost on this pilot instance (training/pilot only).
     base_cost = measure_mandatory_cost_ms(circuits, hardware, seed=seeds[0], heuristic=heuristic, weights=weights)
 
+    kappa_default = float(raw.get("kappa", 0.05))
+    kappa_grid = raw.get("kappa_grid")
+    if kappa_grid is None:
+        kappa_grid = [kappa_default]
+
     rows: list[dict[str, Any]] = []
     for mult in multipliers:
         budget = base_cost * float(mult)
         for seed in seeds:
             for policy in policies:
-                result = run_scheduler(
-                    circuits,
-                    hardware,
-                    ScheduleConfig(
-                        cpu_ms=budget,
-                        policy=policy,
-                        root_seed=int(seed),
-                        heuristic=heuristic,
-                        weights=weights,
-                        kappa=float(raw.get("kappa", 0.05)),
-                        ema_alpha=float(raw.get("ema_alpha", 0.3)),
-                        explore_every=int(raw.get("explore_every", 10)),
-                        trial_backend=raw.get("trial_backend", "qiskit"),
-                    ),
-                )
-                summary = summarize_result(result)
-                summary.update(
-                    {
-                        "budget_multiplier": mult,
-                        "mandatory_cpu_ms": base_cost,
-                    }
-                )
-                rows.append(summary)
-                run_path = out_dir / f"{policy}_seed{seed}_x{mult}.json"
-                run_path.write_text(
-                    json.dumps(
+                # Only sweep kappa for adaptive-family policies.
+                kappas = kappa_grid if str(policy).startswith("adaptive") else [kappa_default]
+                for kappa in kappas:
+                    result = run_scheduler(
+                        circuits,
+                        hardware,
+                        ScheduleConfig(
+                            cpu_ms=budget,
+                            policy=policy,
+                            root_seed=int(seed),
+                            heuristic=heuristic,
+                            weights=weights,
+                            kappa=float(kappa),
+                            ema_alpha=float(raw.get("ema_alpha", 0.3)),
+                            explore_every=int(raw.get("explore_every", 10)),
+                            trial_backend=raw.get("trial_backend", "qiskit"),
+                        ),
+                    )
+                    summary = summarize_result(result)
+                    label = (
+                        f"{policy}_k{kappa}"
+                        if str(policy).startswith("adaptive") and len(kappas) > 1
+                        else policy
+                    )
+                    summary.update(
                         {
-                            "summary": summary,
-                            "records": result.records,
-                            "decisions": result.decisions,
-                        },
-                        indent=2,
-                    ),
-                    encoding="utf-8",
-                )
+                            "budget_multiplier": mult,
+                            "mandatory_cpu_ms": base_cost,
+                            "kappa": float(kappa),
+                            "policy_label": label,
+                        }
+                    )
+                    rows.append(summary)
+                    run_path = out_dir / f"{label}_seed{seed}_x{mult}.json"
+                    run_path.write_text(
+                        json.dumps(
+                            {
+                                "summary": summary,
+                                "records": result.records,
+                                "decisions": result.decisions,
+                            },
+                            indent=2,
+                        ),
+                        encoding="utf-8",
+                    )
 
-    # Aggregate mean_j by policy/multiplier.
+    # Aggregate mean_j by policy label / multiplier.
     aggregate: dict[str, Any] = {}
     for row in rows:
-        key = f"{row['policy']}@x{row['budget_multiplier']}"
+        key = f"{row.get('policy_label', row['policy'])}@x{row['budget_multiplier']}"
         aggregate.setdefault(key, []).append(row["mean_j"])
     report = {
         "config": raw,
