@@ -44,10 +44,12 @@ Rust (Cargo 1.89+):
 
 ```powershell
 cargo test --workspace
-cargo build -p qroute-cli
-cargo run -p qroute-cli -- validate --circuits benchmarks/circuits/pilot_batch.json --hardware benchmarks/hardware/line8.json
-cargo run -p qroute-cli -- trial --circuit benchmarks/circuits/pilot_batch.json --hardware benchmarks/hardware/line8.json --circuit-id ghz4 --seed 11
+./scripts/build_release.ps1   # preferred binary for Python backend
+cargo run -p qroute-cli --release -- validate --circuits benchmarks/circuits/pilot_batch.json --hardware benchmarks/hardware/line8.json
+cargo run -p qroute-cli --release -- trial --circuit benchmarks/circuits/pilot_batch.json --hardware benchmarks/hardware/line8.json --circuit-id ghz4 --seed 11
 ```
+
+`find_qroute_bin()` prefers `target/release/qroute` over debug.
 
 ## Commands
 
@@ -61,6 +63,10 @@ python -m experiments.compare --config configs/pilot.yaml
 
 # E2 smoke (Rust trial backend + same scheduler)
 python -m experiments.compare --config configs/pilot_rust.yaml
+python -m experiments.compare --config configs/pilot_rust_16q.yaml
+
+# Seed-to-seed J variance probe
+python -m experiments.seed_variance --circuits benchmarks/circuits/pilot_batch_16q.json --hardware benchmarks/hardware/grid4x4.json --seeds 12
 ```
 
 Raw pilot outputs: `benchmarks/results/pilot*` (gitignored). Decision write-up is committed under `docs/`.

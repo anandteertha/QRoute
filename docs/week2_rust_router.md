@@ -3,43 +3,29 @@
 ## Landed
 
 - SABRE-inspired frontier router with lookahead score \(H\), seeded SWAP tie-break, and shortest-path stall fallback (`crates/qroute-router`).
-- CLI: `qroute trial` / `compile` emit JSON trial records.
-- Python: `trial_backend: rust` via subprocess (`qroute_py.rust_adapter`).
-- Tests: Rust legal-route + determinism; Python adapter + scheduler smoke (**9** pytest tests).
+- CLI: `qroute trial` / `trials` / `compile` emit JSON trial records.
+- Python: `trial_backend: rust` via subprocess (`qroute_py.rust_adapter`), Stage-A batching.
+- Property tests: random connected graphs + random circuits (`proptest`).
+- Semantic checks: process fidelity for `easy_line4` / `ghz4`.
+- Release binary helper: `scripts/build_release.ps1` (Python prefers `target/release/qroute`).
 
-## E2 smoke (`configs/pilot_rust.yaml`)
+## Policy smoke summary
 
-18 runs on the same 4-qubit toy batch. All policies tied at mean \(J \approx 2.021\) (mandatory ≈ 63.5 ms with subprocess overhead). No adaptive advantage — consistent with Week-1: toy instances are too small / too often zero-gain for scheduler signal.
+| Experiment | Adaptive vs best baseline |
+| --- | --- |
+| 4q Qiskit E1 | worse / flat |
+| 4q Rust | flat |
+| 8q Rust line16 | slightly worse |
+| **16q Rust grid4x4** | **still worse** (random best @4×: 2.442 vs adaptive 2.473) |
 
-## Expanded E2 smoke (`configs/pilot_rust_8q.yaml`)
+16q mandatory ≈ 41.5 ms (release + batched Stage A). `easy_grid16` correctly gets **0** Stage-B extras.
 
-8-logical circuits on `line16` (ghz / QAOA-ring / random-layer / easy-line). 18 runs.
+## Seed variance (why 16q matters)
 
-After skipping Stage-B on 0-SWAP / no-2q incumbents (was burning extras on `easy_line*`):
-
-| Policy @ budget | Mean \(J\) |
-| --- | ---: |
-| fixed/random @ 2× | 3.143 |
-| adaptive @ 2× | 3.145 |
-| fixed @ 4× | 3.140 |
-| random @ 4× | 3.137 |
-| adaptive @ 4× | 3.143 |
-
-Still no adaptive win, but baselines improve slightly once budget is not wasted on already-legal circuits. Seeded Rust trials move \(J\) only a little on this set.
-
-Fixtures added: `pilot_batch_8q.json`, `line16.json`, `heavyhex_like16.json`.
-
-## Scheduler fixes
-
-- Stage-B skips circuits whose Stage-A incumbent has `status=ok_no_2q` **or** `swap_count==0` under the fixed initial layout.
-- Stage-A on the Rust backend uses `qroute trials` (one process for the whole batch) to cut spawn overhead; Stage-B still dispatches per trial.
-
-## Semantic checks
-
-Python `qroute_py.semantic` rebuilds the Rust `emitted` op list and checks process fidelity ≥ 1−ε after undoing the final layout (`easy_line4`, `ghz4` pass).
+See [`seed_variance.md`](seed_variance.md). Hard 16q circuits show std(\(J\)) ≈ 0.1–0.22 across seeds — finally a regime where allocation *could* help. Adaptive still does not win with current κ / EMA settings.
 
 ## Next
 
-1. Broader property tests (random connected graphs; more circuit families).
-2. Optional Stage-B batching / release binary defaults for lower overhead.
-3. Harder workloads with real seed-to-seed \(J\) variance before claiming scheduler gains.
+1. Ablations on 16q (`adaptive_no_explore`, round-robin, κ sweep) before declaring the heuristic dead.
+2. Stage-B multi-trial batching / persistent worker to charge routing time, not spawn time.
+3. Expand seeds (≥10) and held-out topologies once a κ setting looks promising.

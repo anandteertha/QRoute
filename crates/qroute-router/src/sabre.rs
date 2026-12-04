@@ -541,4 +541,25 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn routes_sixteen_qubit_batch_on_grid4x4() {
+        let hw = load_hardware(root().join("benchmarks/hardware/grid4x4.json")).unwrap();
+        let batch = load_batch(root().join("benchmarks/circuits/pilot_batch_16q.json")).unwrap();
+        for c in batch {
+            let layout = (0..c.num_logical).map(|i| (i, i)).collect();
+            let mut cfg = RouterConfig::default();
+            cfg.seed = 5;
+            let out = route(&c, &hw, &layout, &cfg).unwrap();
+            assert!(out.final_mapping.is_injective(), "{}", c.id);
+            for op in &out.emitted {
+                if matches!(op.kind.as_str(), "cx" | "cz" | "swap") {
+                    assert!(hw.is_adjacent(op.qubits[0], op.qubits[1]), "{} illegal edge", c.id);
+                }
+            }
+            if c.id == "easy_grid16" {
+                assert_eq!(out.swap_count, 0, "grid-native easy circuit should need no SWAPs");
+            }
+        }
+    }
 }

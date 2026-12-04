@@ -38,8 +38,10 @@ def find_qroute_bin() -> Path:
         if c.exists():
             return c
     raise RustAdapterError(
-        "qroute binary not found; build with `cargo build -p qroute-cli` "
-        "or set QROUTE_BIN"
+        "qroute binary not found; build with "
+        "`cargo build -p qroute-cli --release` (preferred) or "
+        "`cargo build -p qroute-cli`, or set QROUTE_BIN. "
+        "See scripts/build_release.ps1."
     )
 
 

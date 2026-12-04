@@ -1,0 +1,4218 @@
+{
+  "circuits": [
+    {
+      "id": "star16",
+      "num_logical": 16,
+      "ops": [
+        {
+          "id": "h0",
+          "kind": "h",
+          "qubits": [
+            0
+          ]
+        },
+        {
+          "id": "h1",
+          "kind": "h",
+          "qubits": [
+            1
+          ]
+        },
+        {
+          "id": "h2",
+          "kind": "h",
+          "qubits": [
+            2
+          ]
+        },
+        {
+          "id": "h3",
+          "kind": "h",
+          "qubits": [
+            3
+          ]
+        },
+        {
+          "id": "h4",
+          "kind": "h",
+          "qubits": [
+            4
+          ]
+        },
+        {
+          "id": "h5",
+          "kind": "h",
+          "qubits": [
+            5
+          ]
+        },
+        {
+          "id": "h6",
+          "kind": "h",
+          "qubits": [
+            6
+          ]
+        },
+        {
+          "id": "h7",
+          "kind": "h",
+          "qubits": [
+            7
+          ]
+        },
+        {
+          "id": "h8",
+          "kind": "h",
+          "qubits": [
+            8
+          ]
+        },
+        {
+          "id": "h9",
+          "kind": "h",
+          "qubits": [
+            9
+          ]
+        },
+        {
+          "id": "h10",
+          "kind": "h",
+          "qubits": [
+            10
+          ]
+        },
+        {
+          "id": "h11",
+          "kind": "h",
+          "qubits": [
+            11
+          ]
+        },
+        {
+          "id": "h12",
+          "kind": "h",
+          "qubits": [
+            12
+          ]
+        },
+        {
+          "id": "h13",
+          "kind": "h",
+          "qubits": [
+            13
+          ]
+        },
+        {
+          "id": "h14",
+          "kind": "h",
+          "qubits": [
+            14
+          ]
+        },
+        {
+          "id": "h15",
+          "kind": "h",
+          "qubits": [
+            15
+          ]
+        },
+        {
+          "id": "cx16",
+          "kind": "cx",
+          "qubits": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "cx17",
+          "kind": "cx",
+          "qubits": [
+            0,
+            2
+          ]
+        },
+        {
+          "id": "cx18",
+          "kind": "cx",
+          "qubits": [
+            0,
+            3
+          ]
+        },
+        {
+          "id": "cx19",
+          "kind": "cx",
+          "qubits": [
+            0,
+            4
+          ]
+        },
+        {
+          "id": "cx20",
+          "kind": "cx",
+          "qubits": [
+            0,
+            5
+          ]
+        },
+        {
+          "id": "cx21",
+          "kind": "cx",
+          "qubits": [
+            0,
+            6
+          ]
+        },
+        {
+          "id": "cx22",
+          "kind": "cx",
+          "qubits": [
+            0,
+            7
+          ]
+        },
+        {
+          "id": "cx23",
+          "kind": "cx",
+          "qubits": [
+            0,
+            8
+          ]
+        },
+        {
+          "id": "cx24",
+          "kind": "cx",
+          "qubits": [
+            0,
+            9
+          ]
+        },
+        {
+          "id": "cx25",
+          "kind": "cx",
+          "qubits": [
+            0,
+            10
+          ]
+        },
+        {
+          "id": "cx26",
+          "kind": "cx",
+          "qubits": [
+            0,
+            11
+          ]
+        },
+        {
+          "id": "cx27",
+          "kind": "cx",
+          "qubits": [
+            0,
+            12
+          ]
+        },
+        {
+          "id": "cx28",
+          "kind": "cx",
+          "qubits": [
+            0,
+            13
+          ]
+        },
+        {
+          "id": "cx29",
+          "kind": "cx",
+          "qubits": [
+            0,
+            14
+          ]
+        },
+        {
+          "id": "cx30",
+          "kind": "cx",
+          "qubits": [
+            0,
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qft16_skeleton",
+      "num_logical": 16,
+      "ops": [
+        {
+          "id": "h0",
+          "kind": "h",
+          "qubits": [
+            0
+          ]
+        },
+        {
+          "id": "h1",
+          "kind": "h",
+          "qubits": [
+            1
+          ]
+        },
+        {
+          "id": "h2",
+          "kind": "h",
+          "qubits": [
+            2
+          ]
+        },
+        {
+          "id": "h3",
+          "kind": "h",
+          "qubits": [
+            3
+          ]
+        },
+        {
+          "id": "h4",
+          "kind": "h",
+          "qubits": [
+            4
+          ]
+        },
+        {
+          "id": "h5",
+          "kind": "h",
+          "qubits": [
+            5
+          ]
+        },
+        {
+          "id": "h6",
+          "kind": "h",
+          "qubits": [
+            6
+          ]
+        },
+        {
+          "id": "h7",
+          "kind": "h",
+          "qubits": [
+            7
+          ]
+        },
+        {
+          "id": "h8",
+          "kind": "h",
+          "qubits": [
+            8
+          ]
+        },
+        {
+          "id": "h9",
+          "kind": "h",
+          "qubits": [
+            9
+          ]
+        },
+        {
+          "id": "h10",
+          "kind": "h",
+          "qubits": [
+            10
+          ]
+        },
+        {
+          "id": "h11",
+          "kind": "h",
+          "qubits": [
+            11
+          ]
+        },
+        {
+          "id": "h12",
+          "kind": "h",
+          "qubits": [
+            12
+          ]
+        },
+        {
+          "id": "h13",
+          "kind": "h",
+          "qubits": [
+            13
+          ]
+        },
+        {
+          "id": "h14",
+          "kind": "h",
+          "qubits": [
+            14
+          ]
+        },
+        {
+          "id": "h15",
+          "kind": "h",
+          "qubits": [
+            15
+          ]
+        },
+        {
+          "id": "cz16",
+          "kind": "cz",
+          "qubits": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "cz17",
+          "kind": "cz",
+          "qubits": [
+            2,
+            0
+          ]
+        },
+        {
+          "id": "cz18",
+          "kind": "cz",
+          "qubits": [
+            3,
+            0
+          ]
+        },
+        {
+          "id": "cz19",
+          "kind": "cz",
+          "qubits": [
+            4,
+            0
+          ]
+        },
+        {
+          "id": "cz20",
+          "kind": "cz",
+          "qubits": [
+            5,
+            0
+          ]
+        },
+        {
+          "id": "cz21",
+          "kind": "cz",
+          "qubits": [
+            6,
+            0
+          ]
+        },
+        {
+          "id": "cz22",
+          "kind": "cz",
+          "qubits": [
+            7,
+            0
+          ]
+        },
+        {
+          "id": "cz23",
+          "kind": "cz",
+          "qubits": [
+            8,
+            0
+          ]
+        },
+        {
+          "id": "cz24",
+          "kind": "cz",
+          "qubits": [
+            9,
+            0
+          ]
+        },
+        {
+          "id": "cz25",
+          "kind": "cz",
+          "qubits": [
+            10,
+            0
+          ]
+        },
+        {
+          "id": "cz26",
+          "kind": "cz",
+          "qubits": [
+            11,
+            0
+          ]
+        },
+        {
+          "id": "cz27",
+          "kind": "cz",
+          "qubits": [
+            12,
+            0
+          ]
+        },
+        {
+          "id": "cz28",
+          "kind": "cz",
+          "qubits": [
+            13,
+            0
+          ]
+        },
+        {
+          "id": "cz29",
+          "kind": "cz",
+          "qubits": [
+            14,
+            0
+          ]
+        },
+        {
+          "id": "cz30",
+          "kind": "cz",
+          "qubits": [
+            15,
+            0
+          ]
+        },
+        {
+          "id": "cz31",
+          "kind": "cz",
+          "qubits": [
+            2,
+            1
+          ]
+        },
+        {
+          "id": "cz32",
+          "kind": "cz",
+          "qubits": [
+            3,
+            1
+          ]
+        },
+        {
+          "id": "cz33",
+          "kind": "cz",
+          "qubits": [
+            4,
+            1
+          ]
+        },
+        {
+          "id": "cz34",
+          "kind": "cz",
+          "qubits": [
+            5,
+            1
+          ]
+        },
+        {
+          "id": "cz35",
+          "kind": "cz",
+          "qubits": [
+            6,
+            1
+          ]
+        },
+        {
+          "id": "cz36",
+          "kind": "cz",
+          "qubits": [
+            7,
+            1
+          ]
+        },
+        {
+          "id": "cz37",
+          "kind": "cz",
+          "qubits": [
+            8,
+            1
+          ]
+        },
+        {
+          "id": "cz38",
+          "kind": "cz",
+          "qubits": [
+            9,
+            1
+          ]
+        },
+        {
+          "id": "cz39",
+          "kind": "cz",
+          "qubits": [
+            10,
+            1
+          ]
+        },
+        {
+          "id": "cz40",
+          "kind": "cz",
+          "qubits": [
+            11,
+            1
+          ]
+        },
+        {
+          "id": "cz41",
+          "kind": "cz",
+          "qubits": [
+            12,
+            1
+          ]
+        },
+        {
+          "id": "cz42",
+          "kind": "cz",
+          "qubits": [
+            13,
+            1
+          ]
+        },
+        {
+          "id": "cz43",
+          "kind": "cz",
+          "qubits": [
+            14,
+            1
+          ]
+        },
+        {
+          "id": "cz44",
+          "kind": "cz",
+          "qubits": [
+            15,
+            1
+          ]
+        },
+        {
+          "id": "cz45",
+          "kind": "cz",
+          "qubits": [
+            3,
+            2
+          ]
+        },
+        {
+          "id": "cz46",
+          "kind": "cz",
+          "qubits": [
+            4,
+            2
+          ]
+        },
+        {
+          "id": "cz47",
+          "kind": "cz",
+          "qubits": [
+            5,
+            2
+          ]
+        },
+        {
+          "id": "cz48",
+          "kind": "cz",
+          "qubits": [
+            6,
+            2
+          ]
+        },
+        {
+          "id": "cz49",
+          "kind": "cz",
+          "qubits": [
+            7,
+            2
+          ]
+        },
+        {
+          "id": "cz50",
+          "kind": "cz",
+          "qubits": [
+            8,
+            2
+          ]
+        },
+        {
+          "id": "cz51",
+          "kind": "cz",
+          "qubits": [
+            9,
+            2
+          ]
+        },
+        {
+          "id": "cz52",
+          "kind": "cz",
+          "qubits": [
+            10,
+            2
+          ]
+        },
+        {
+          "id": "cz53",
+          "kind": "cz",
+          "qubits": [
+            11,
+            2
+          ]
+        },
+        {
+          "id": "cz54",
+          "kind": "cz",
+          "qubits": [
+            12,
+            2
+          ]
+        },
+        {
+          "id": "cz55",
+          "kind": "cz",
+          "qubits": [
+            13,
+            2
+          ]
+        },
+        {
+          "id": "cz56",
+          "kind": "cz",
+          "qubits": [
+            14,
+            2
+          ]
+        },
+        {
+          "id": "cz57",
+          "kind": "cz",
+          "qubits": [
+            15,
+            2
+          ]
+        },
+        {
+          "id": "cz58",
+          "kind": "cz",
+          "qubits": [
+            4,
+            3
+          ]
+        },
+        {
+          "id": "cz59",
+          "kind": "cz",
+          "qubits": [
+            5,
+            3
+          ]
+        },
+        {
+          "id": "cz60",
+          "kind": "cz",
+          "qubits": [
+            6,
+            3
+          ]
+        },
+        {
+          "id": "cz61",
+          "kind": "cz",
+          "qubits": [
+            7,
+            3
+          ]
+        },
+        {
+          "id": "cz62",
+          "kind": "cz",
+          "qubits": [
+            8,
+            3
+          ]
+        },
+        {
+          "id": "cz63",
+          "kind": "cz",
+          "qubits": [
+            9,
+            3
+          ]
+        },
+        {
+          "id": "cz64",
+          "kind": "cz",
+          "qubits": [
+            10,
+            3
+          ]
+        },
+        {
+          "id": "cz65",
+          "kind": "cz",
+          "qubits": [
+            11,
+            3
+          ]
+        },
+        {
+          "id": "cz66",
+          "kind": "cz",
+          "qubits": [
+            12,
+            3
+          ]
+        },
+        {
+          "id": "cz67",
+          "kind": "cz",
+          "qubits": [
+            13,
+            3
+          ]
+        },
+        {
+          "id": "cz68",
+          "kind": "cz",
+          "qubits": [
+            14,
+            3
+          ]
+        },
+        {
+          "id": "cz69",
+          "kind": "cz",
+          "qubits": [
+            15,
+            3
+          ]
+        },
+        {
+          "id": "cz70",
+          "kind": "cz",
+          "qubits": [
+            5,
+            4
+          ]
+        },
+        {
+          "id": "cz71",
+          "kind": "cz",
+          "qubits": [
+            6,
+            4
+          ]
+        },
+        {
+          "id": "cz72",
+          "kind": "cz",
+          "qubits": [
+            7,
+            4
+          ]
+        },
+        {
+          "id": "cz73",
+          "kind": "cz",
+          "qubits": [
+            8,
+            4
+          ]
+        },
+        {
+          "id": "cz74",
+          "kind": "cz",
+          "qubits": [
+            9,
+            4
+          ]
+        },
+        {
+          "id": "cz75",
+          "kind": "cz",
+          "qubits": [
+            10,
+            4
+          ]
+        },
+        {
+          "id": "cz76",
+          "kind": "cz",
+          "qubits": [
+            11,
+            4
+          ]
+        },
+        {
+          "id": "cz77",
+          "kind": "cz",
+          "qubits": [
+            12,
+            4
+          ]
+        },
+        {
+          "id": "cz78",
+          "kind": "cz",
+          "qubits": [
+            13,
+            4
+          ]
+        },
+        {
+          "id": "cz79",
+          "kind": "cz",
+          "qubits": [
+            14,
+            4
+          ]
+        },
+        {
+          "id": "cz80",
+          "kind": "cz",
+          "qubits": [
+            15,
+            4
+          ]
+        },
+        {
+          "id": "cz81",
+          "kind": "cz",
+          "qubits": [
+            6,
+            5
+          ]
+        },
+        {
+          "id": "cz82",
+          "kind": "cz",
+          "qubits": [
+            7,
+            5
+          ]
+        },
+        {
+          "id": "cz83",
+          "kind": "cz",
+          "qubits": [
+            8,
+            5
+          ]
+        },
+        {
+          "id": "cz84",
+          "kind": "cz",
+          "qubits": [
+            9,
+            5
+          ]
+        },
+        {
+          "id": "cz85",
+          "kind": "cz",
+          "qubits": [
+            10,
+            5
+          ]
+        },
+        {
+          "id": "cz86",
+          "kind": "cz",
+          "qubits": [
+            11,
+            5
+          ]
+        },
+        {
+          "id": "cz87",
+          "kind": "cz",
+          "qubits": [
+            12,
+            5
+          ]
+        },
+        {
+          "id": "cz88",
+          "kind": "cz",
+          "qubits": [
+            13,
+            5
+          ]
+        },
+        {
+          "id": "cz89",
+          "kind": "cz",
+          "qubits": [
+            14,
+            5
+          ]
+        },
+        {
+          "id": "cz90",
+          "kind": "cz",
+          "qubits": [
+            15,
+            5
+          ]
+        },
+        {
+          "id": "cz91",
+          "kind": "cz",
+          "qubits": [
+            7,
+            6
+          ]
+        },
+        {
+          "id": "cz92",
+          "kind": "cz",
+          "qubits": [
+            8,
+            6
+          ]
+        },
+        {
+          "id": "cz93",
+          "kind": "cz",
+          "qubits": [
+            9,
+            6
+          ]
+        },
+        {
+          "id": "cz94",
+          "kind": "cz",
+          "qubits": [
+            10,
+            6
+          ]
+        },
+        {
+          "id": "cz95",
+          "kind": "cz",
+          "qubits": [
+            11,
+            6
+          ]
+        },
+        {
+          "id": "cz96",
+          "kind": "cz",
+          "qubits": [
+            12,
+            6
+          ]
+        },
+        {
+          "id": "cz97",
+          "kind": "cz",
+          "qubits": [
+            13,
+            6
+          ]
+        },
+        {
+          "id": "cz98",
+          "kind": "cz",
+          "qubits": [
+            14,
+            6
+          ]
+        },
+        {
+          "id": "cz99",
+          "kind": "cz",
+          "qubits": [
+            15,
+            6
+          ]
+        },
+        {
+          "id": "cz100",
+          "kind": "cz",
+          "qubits": [
+            8,
+            7
+          ]
+        },
+        {
+          "id": "cz101",
+          "kind": "cz",
+          "qubits": [
+            9,
+            7
+          ]
+        },
+        {
+          "id": "cz102",
+          "kind": "cz",
+          "qubits": [
+            10,
+            7
+          ]
+        },
+        {
+          "id": "cz103",
+          "kind": "cz",
+          "qubits": [
+            11,
+            7
+          ]
+        },
+        {
+          "id": "cz104",
+          "kind": "cz",
+          "qubits": [
+            12,
+            7
+          ]
+        },
+        {
+          "id": "cz105",
+          "kind": "cz",
+          "qubits": [
+            13,
+            7
+          ]
+        },
+        {
+          "id": "cz106",
+          "kind": "cz",
+          "qubits": [
+            14,
+            7
+          ]
+        },
+        {
+          "id": "cz107",
+          "kind": "cz",
+          "qubits": [
+            15,
+            7
+          ]
+        },
+        {
+          "id": "cz108",
+          "kind": "cz",
+          "qubits": [
+            9,
+            8
+          ]
+        },
+        {
+          "id": "cz109",
+          "kind": "cz",
+          "qubits": [
+            10,
+            8
+          ]
+        },
+        {
+          "id": "cz110",
+          "kind": "cz",
+          "qubits": [
+            11,
+            8
+          ]
+        },
+        {
+          "id": "cz111",
+          "kind": "cz",
+          "qubits": [
+            12,
+            8
+          ]
+        },
+        {
+          "id": "cz112",
+          "kind": "cz",
+          "qubits": [
+            13,
+            8
+          ]
+        },
+        {
+          "id": "cz113",
+          "kind": "cz",
+          "qubits": [
+            14,
+            8
+          ]
+        },
+        {
+          "id": "cz114",
+          "kind": "cz",
+          "qubits": [
+            15,
+            8
+          ]
+        },
+        {
+          "id": "cz115",
+          "kind": "cz",
+          "qubits": [
+            10,
+            9
+          ]
+        },
+        {
+          "id": "cz116",
+          "kind": "cz",
+          "qubits": [
+            11,
+            9
+          ]
+        },
+        {
+          "id": "cz117",
+          "kind": "cz",
+          "qubits": [
+            12,
+            9
+          ]
+        },
+        {
+          "id": "cz118",
+          "kind": "cz",
+          "qubits": [
+            13,
+            9
+          ]
+        },
+        {
+          "id": "cz119",
+          "kind": "cz",
+          "qubits": [
+            14,
+            9
+          ]
+        },
+        {
+          "id": "cz120",
+          "kind": "cz",
+          "qubits": [
+            15,
+            9
+          ]
+        },
+        {
+          "id": "cz121",
+          "kind": "cz",
+          "qubits": [
+            11,
+            10
+          ]
+        },
+        {
+          "id": "cz122",
+          "kind": "cz",
+          "qubits": [
+            12,
+            10
+          ]
+        },
+        {
+          "id": "cz123",
+          "kind": "cz",
+          "qubits": [
+            13,
+            10
+          ]
+        },
+        {
+          "id": "cz124",
+          "kind": "cz",
+          "qubits": [
+            14,
+            10
+          ]
+        },
+        {
+          "id": "cz125",
+          "kind": "cz",
+          "qubits": [
+            15,
+            10
+          ]
+        },
+        {
+          "id": "cz126",
+          "kind": "cz",
+          "qubits": [
+            12,
+            11
+          ]
+        },
+        {
+          "id": "cz127",
+          "kind": "cz",
+          "qubits": [
+            13,
+            11
+          ]
+        },
+        {
+          "id": "cz128",
+          "kind": "cz",
+          "qubits": [
+            14,
+            11
+          ]
+        },
+        {
+          "id": "cz129",
+          "kind": "cz",
+          "qubits": [
+            15,
+            11
+          ]
+        },
+        {
+          "id": "cz130",
+          "kind": "cz",
+          "qubits": [
+            13,
+            12
+          ]
+        },
+        {
+          "id": "cz131",
+          "kind": "cz",
+          "qubits": [
+            14,
+            12
+          ]
+        },
+        {
+          "id": "cz132",
+          "kind": "cz",
+          "qubits": [
+            15,
+            12
+          ]
+        },
+        {
+          "id": "cz133",
+          "kind": "cz",
+          "qubits": [
+            14,
+            13
+          ]
+        },
+        {
+          "id": "cz134",
+          "kind": "cz",
+          "qubits": [
+            15,
+            13
+          ]
+        },
+        {
+          "id": "cz135",
+          "kind": "cz",
+          "qubits": [
+            15,
+            14
+          ]
+        },
+        {
+          "id": "ht0",
+          "kind": "h",
+          "qubits": [
+            0
+          ]
+        },
+        {
+          "id": "ht1",
+          "kind": "h",
+          "qubits": [
+            1
+          ]
+        },
+        {
+          "id": "ht2",
+          "kind": "h",
+          "qubits": [
+            2
+          ]
+        },
+        {
+          "id": "ht3",
+          "kind": "h",
+          "qubits": [
+            3
+          ]
+        },
+        {
+          "id": "ht4",
+          "kind": "h",
+          "qubits": [
+            4
+          ]
+        },
+        {
+          "id": "ht5",
+          "kind": "h",
+          "qubits": [
+            5
+          ]
+        },
+        {
+          "id": "ht6",
+          "kind": "h",
+          "qubits": [
+            6
+          ]
+        },
+        {
+          "id": "ht7",
+          "kind": "h",
+          "qubits": [
+            7
+          ]
+        },
+        {
+          "id": "ht8",
+          "kind": "h",
+          "qubits": [
+            8
+          ]
+        },
+        {
+          "id": "ht9",
+          "kind": "h",
+          "qubits": [
+            9
+          ]
+        },
+        {
+          "id": "ht10",
+          "kind": "h",
+          "qubits": [
+            10
+          ]
+        },
+        {
+          "id": "ht11",
+          "kind": "h",
+          "qubits": [
+            11
+          ]
+        },
+        {
+          "id": "ht12",
+          "kind": "h",
+          "qubits": [
+            12
+          ]
+        },
+        {
+          "id": "ht13",
+          "kind": "h",
+          "qubits": [
+            13
+          ]
+        },
+        {
+          "id": "ht14",
+          "kind": "h",
+          "qubits": [
+            14
+          ]
+        },
+        {
+          "id": "ht15",
+          "kind": "h",
+          "qubits": [
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "id": "random_layer16",
+      "num_logical": 16,
+      "ops": [
+        {
+          "id": "h0",
+          "kind": "h",
+          "qubits": [
+            0
+          ]
+        },
+        {
+          "id": "h1",
+          "kind": "h",
+          "qubits": [
+            1
+          ]
+        },
+        {
+          "id": "h2",
+          "kind": "h",
+          "qubits": [
+            2
+          ]
+        },
+        {
+          "id": "h3",
+          "kind": "h",
+          "qubits": [
+            3
+          ]
+        },
+        {
+          "id": "h4",
+          "kind": "h",
+          "qubits": [
+            4
+          ]
+        },
+        {
+          "id": "h5",
+          "kind": "h",
+          "qubits": [
+            5
+          ]
+        },
+        {
+          "id": "h6",
+          "kind": "h",
+          "qubits": [
+            6
+          ]
+        },
+        {
+          "id": "h7",
+          "kind": "h",
+          "qubits": [
+            7
+          ]
+        },
+        {
+          "id": "h8",
+          "kind": "h",
+          "qubits": [
+            8
+          ]
+        },
+        {
+          "id": "h9",
+          "kind": "h",
+          "qubits": [
+            9
+          ]
+        },
+        {
+          "id": "h10",
+          "kind": "h",
+          "qubits": [
+            10
+          ]
+        },
+        {
+          "id": "h11",
+          "kind": "h",
+          "qubits": [
+            11
+          ]
+        },
+        {
+          "id": "h12",
+          "kind": "h",
+          "qubits": [
+            12
+          ]
+        },
+        {
+          "id": "h13",
+          "kind": "h",
+          "qubits": [
+            13
+          ]
+        },
+        {
+          "id": "h14",
+          "kind": "h",
+          "qubits": [
+            14
+          ]
+        },
+        {
+          "id": "h15",
+          "kind": "h",
+          "qubits": [
+            15
+          ]
+        },
+        {
+          "id": "cx16",
+          "kind": "cx",
+          "qubits": [
+            3,
+            14
+          ]
+        },
+        {
+          "id": "cx17",
+          "kind": "cx",
+          "qubits": [
+            7,
+            9
+          ]
+        },
+        {
+          "id": "cx18",
+          "kind": "cx",
+          "qubits": [
+            13,
+            11
+          ]
+        },
+        {
+          "id": "cx19",
+          "kind": "cx",
+          "qubits": [
+            4,
+            5
+          ]
+        },
+        {
+          "id": "cx20",
+          "kind": "cx",
+          "qubits": [
+            12,
+            8
+          ]
+        },
+        {
+          "id": "cx21",
+          "kind": "cx",
+          "qubits": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "cx22",
+          "kind": "cx",
+          "qubits": [
+            15,
+            6
+          ]
+        },
+        {
+          "id": "cx23",
+          "kind": "cx",
+          "qubits": [
+            2,
+            10
+          ]
+        },
+        {
+          "id": "rz24",
+          "kind": "rz",
+          "qubits": [
+            0
+          ],
+          "params": [
+            0.4336456836623859
+          ]
+        },
+        {
+          "id": "rz25",
+          "kind": "rz",
+          "qubits": [
+            1
+          ],
+          "params": [
+            0.06985542357461894
+          ]
+        },
+        {
+          "id": "rz26",
+          "kind": "rz",
+          "qubits": [
+            2
+          ],
+          "params": [
+            0.09071301334386506
+          ]
+        },
+        {
+          "id": "rz27",
+          "kind": "rz",
+          "qubits": [
+            3
+          ],
+          "params": [
+            0.42451918914251396
+          ]
+        },
+        {
+          "id": "rz28",
+          "kind": "rz",
+          "qubits": [
+            4
+          ],
+          "params": [
+            0.8268521246720381
+          ]
+        },
+        {
+          "id": "rz29",
+          "kind": "rz",
+          "qubits": [
+            5
+          ],
+          "params": [
+            0.12380196114964559
+          ]
+        },
+        {
+          "id": "rz30",
+          "kind": "rz",
+          "qubits": [
+            6
+          ],
+          "params": [
+            0.22323896460701453
+          ]
+        },
+        {
+          "id": "rz31",
+          "kind": "rz",
+          "qubits": [
+            7
+          ],
+          "params": [
+            0.6274332224055893
+          ]
+        },
+        {
+          "id": "rz32",
+          "kind": "rz",
+          "qubits": [
+            8
+          ],
+          "params": [
+            0.9477089424570057
+          ]
+        },
+        {
+          "id": "rz33",
+          "kind": "rz",
+          "qubits": [
+            9
+          ],
+          "params": [
+            0.5771029486174987
+          ]
+        },
+        {
+          "id": "rz34",
+          "kind": "rz",
+          "qubits": [
+            10
+          ],
+          "params": [
+            0.39668047465078016
+          ]
+        },
+        {
+          "id": "rz35",
+          "kind": "rz",
+          "qubits": [
+            11
+          ],
+          "params": [
+            0.9762551055929201
+          ]
+        },
+        {
+          "id": "rz36",
+          "kind": "rz",
+          "qubits": [
+            12
+          ],
+          "params": [
+            0.04658268061775628
+          ]
+        },
+        {
+          "id": "rz37",
+          "kind": "rz",
+          "qubits": [
+            13
+          ],
+          "params": [
+            0.8584684590486795
+          ]
+        },
+        {
+          "id": "rz38",
+          "kind": "rz",
+          "qubits": [
+            14
+          ],
+          "params": [
+            0.28960928633167626
+          ]
+        },
+        {
+          "id": "rz39",
+          "kind": "rz",
+          "qubits": [
+            15
+          ],
+          "params": [
+            0.14425508335743753
+          ]
+        },
+        {
+          "id": "cx40",
+          "kind": "cx",
+          "qubits": [
+            14,
+            12
+          ]
+        },
+        {
+          "id": "cx41",
+          "kind": "cx",
+          "qubits": [
+            11,
+            7
+          ]
+        },
+        {
+          "id": "cx42",
+          "kind": "cx",
+          "qubits": [
+            6,
+            13
+          ]
+        },
+        {
+          "id": "cx43",
+          "kind": "cx",
+          "qubits": [
+            0,
+            5
+          ]
+        },
+        {
+          "id": "cx44",
+          "kind": "cx",
+          "qubits": [
+            15,
+            1
+          ]
+        },
+        {
+          "id": "cx45",
+          "kind": "cx",
+          "qubits": [
+            2,
+            10
+          ]
+        },
+        {
+          "id": "cx46",
+          "kind": "cx",
+          "qubits": [
+            8,
+            4
+          ]
+        },
+        {
+          "id": "cx47",
+          "kind": "cx",
+          "qubits": [
+            9,
+            3
+          ]
+        },
+        {
+          "id": "rz48",
+          "kind": "rz",
+          "qubits": [
+            0
+          ],
+          "params": [
+            0.4964144951134918
+          ]
+        },
+        {
+          "id": "rz49",
+          "kind": "rz",
+          "qubits": [
+            1
+          ],
+          "params": [
+            0.5317202465801857
+          ]
+        },
+        {
+          "id": "rz50",
+          "kind": "rz",
+          "qubits": [
+            2
+          ],
+          "params": [
+            0.777228774980807
+          ]
+        },
+        {
+          "id": "rz51",
+          "kind": "rz",
+          "qubits": [
+            3
+          ],
+          "params": [
+            0.465601865839674
+          ]
+        },
+        {
+          "id": "rz52",
+          "kind": "rz",
+          "qubits": [
+            4
+          ],
+          "params": [
+            0.9234413836388615
+          ]
+        },
+        {
+          "id": "rz53",
+          "kind": "rz",
+          "qubits": [
+            5
+          ],
+          "params": [
+            0.36158235594456634
+          ]
+        },
+        {
+          "id": "rz54",
+          "kind": "rz",
+          "qubits": [
+            6
+          ],
+          "params": [
+            0.24842658485754932
+          ]
+        },
+        {
+          "id": "rz55",
+          "kind": "rz",
+          "qubits": [
+            7
+          ],
+          "params": [
+            0.1797667495831432
+          ]
+        },
+        {
+          "id": "rz56",
+          "kind": "rz",
+          "qubits": [
+            8
+          ],
+          "params": [
+            0.7798296305842437
+          ]
+        },
+        {
+          "id": "rz57",
+          "kind": "rz",
+          "qubits": [
+            9
+          ],
+          "params": [
+            0.08185501079576984
+          ]
+        },
+        {
+          "id": "rz58",
+          "kind": "rz",
+          "qubits": [
+            10
+          ],
+          "params": [
+            0.3002491185456253
+          ]
+        },
+        {
+          "id": "rz59",
+          "kind": "rz",
+          "qubits": [
+            11
+          ],
+          "params": [
+            0.49511635955525557
+          ]
+        },
+        {
+          "id": "rz60",
+          "kind": "rz",
+          "qubits": [
+            12
+          ],
+          "params": [
+            0.3434756899583733
+          ]
+        },
+        {
+          "id": "rz61",
+          "kind": "rz",
+          "qubits": [
+            13
+          ],
+          "params": [
+            0.44883419042779327
+          ]
+        },
+        {
+          "id": "rz62",
+          "kind": "rz",
+          "qubits": [
+            14
+          ],
+          "params": [
+            0.6089590190364036
+          ]
+        },
+        {
+          "id": "rz63",
+          "kind": "rz",
+          "qubits": [
+            15
+          ],
+          "params": [
+            0.07320086745966803
+          ]
+        },
+        {
+          "id": "cx64",
+          "kind": "cx",
+          "qubits": [
+            8,
+            3
+          ]
+        },
+        {
+          "id": "cx65",
+          "kind": "cx",
+          "qubits": [
+            10,
+            11
+          ]
+        },
+        {
+          "id": "cx66",
+          "kind": "cx",
+          "qubits": [
+            15,
+            4
+          ]
+        },
+        {
+          "id": "cx67",
+          "kind": "cx",
+          "qubits": [
+            9,
+            1
+          ]
+        },
+        {
+          "id": "cx68",
+          "kind": "cx",
+          "qubits": [
+            0,
+            6
+          ]
+        },
+        {
+          "id": "cx69",
+          "kind": "cx",
+          "qubits": [
+            7,
+            14
+          ]
+        },
+        {
+          "id": "cx70",
+          "kind": "cx",
+          "qubits": [
+            5,
+            12
+          ]
+        },
+        {
+          "id": "cx71",
+          "kind": "cx",
+          "qubits": [
+            2,
+            13
+          ]
+        },
+        {
+          "id": "rz72",
+          "kind": "rz",
+          "qubits": [
+            0
+          ],
+          "params": [
+            0.5943698771050184
+          ]
+        },
+        {
+          "id": "rz73",
+          "kind": "rz",
+          "qubits": [
+            1
+          ],
+          "params": [
+            0.5798952042824922
+          ]
+        },
+        {
+          "id": "rz74",
+          "kind": "rz",
+          "qubits": [
+            2
+          ],
+          "params": [
+            0.45620533130141305
+          ]
+        },
+        {
+          "id": "rz75",
+          "kind": "rz",
+          "qubits": [
+            3
+          ],
+          "params": [
+            0.8399677805125414
+          ]
+        },
+        {
+          "id": "rz76",
+          "kind": "rz",
+          "qubits": [
+            4
+          ],
+          "params": [
+            0.9446810951079374
+          ]
+        },
+        {
+          "id": "rz77",
+          "kind": "rz",
+          "qubits": [
+            5
+          ],
+          "params": [
+            0.47409833741964447
+          ]
+        },
+        {
+          "id": "rz78",
+          "kind": "rz",
+          "qubits": [
+            6
+          ],
+          "params": [
+            0.6641522054746745
+          ]
+        },
+        {
+          "id": "rz79",
+          "kind": "rz",
+          "qubits": [
+            7
+          ],
+          "params": [
+            0.060669427597219716
+          ]
+        },
+        {
+          "id": "rz80",
+          "kind": "rz",
+          "qubits": [
+            8
+          ],
+          "params": [
+            0.7014920213044239
+          ]
+        },
+        {
+          "id": "rz81",
+          "kind": "rz",
+          "qubits": [
+            9
+          ],
+          "params": [
+            0.6471288545276688
+          ]
+        },
+        {
+          "id": "rz82",
+          "kind": "rz",
+          "qubits": [
+            10
+          ],
+          "params": [
+            0.9930959394666341
+          ]
+        },
+        {
+          "id": "rz83",
+          "kind": "rz",
+          "qubits": [
+            11
+          ],
+          "params": [
+            0.8219247866097149
+          ]
+        },
+        {
+          "id": "rz84",
+          "kind": "rz",
+          "qubits": [
+            12
+          ],
+          "params": [
+            0.28459553209414923
+          ]
+        },
+        {
+          "id": "rz85",
+          "kind": "rz",
+          "qubits": [
+            13
+          ],
+          "params": [
+            0.3857914424467108
+          ]
+        },
+        {
+          "id": "rz86",
+          "kind": "rz",
+          "qubits": [
+            14
+          ],
+          "params": [
+            0.6686527158841882
+          ]
+        },
+        {
+          "id": "rz87",
+          "kind": "rz",
+          "qubits": [
+            15
+          ],
+          "params": [
+            0.02256292805558857
+          ]
+        },
+        {
+          "id": "cx88",
+          "kind": "cx",
+          "qubits": [
+            12,
+            13
+          ]
+        },
+        {
+          "id": "cx89",
+          "kind": "cx",
+          "qubits": [
+            10,
+            8
+          ]
+        },
+        {
+          "id": "cx90",
+          "kind": "cx",
+          "qubits": [
+            6,
+            15
+          ]
+        },
+        {
+          "id": "cx91",
+          "kind": "cx",
+          "qubits": [
+            11,
+            4
+          ]
+        },
+        {
+          "id": "cx92",
+          "kind": "cx",
+          "qubits": [
+            3,
+            0
+          ]
+        },
+        {
+          "id": "cx93",
+          "kind": "cx",
+          "qubits": [
+            7,
+            1
+          ]
+        },
+        {
+          "id": "cx94",
+          "kind": "cx",
+          "qubits": [
+            9,
+            2
+          ]
+        },
+        {
+          "id": "cx95",
+          "kind": "cx",
+          "qubits": [
+            5,
+            14
+          ]
+        },
+        {
+          "id": "rz96",
+          "kind": "rz",
+          "qubits": [
+            0
+          ],
+          "params": [
+            0.08058130120013862
+          ]
+        },
+        {
+          "id": "rz97",
+          "kind": "rz",
+          "qubits": [
+            1
+          ],
+          "params": [
+            0.44918740094933096
+          ]
+        },
+        {
+          "id": "rz98",
+          "kind": "rz",
+          "qubits": [
+            2
+          ],
+          "params": [
+            0.5494399091440374
+          ]
+        },
+        {
+          "id": "rz99",
+          "kind": "rz",
+          "qubits": [
+            3
+          ],
+          "params": [
+            0.8833838264415125
+          ]
+        },
+        {
+          "id": "rz100",
+          "kind": "rz",
+          "qubits": [
+            4
+          ],
+          "params": [
+            0.8192798378357413
+          ]
+        },
+        {
+          "id": "rz101",
+          "kind": "rz",
+          "qubits": [
+            5
+          ],
+          "params": [
+            0.8639844696985152
+          ]
+        },
+        {
+          "id": "rz102",
+          "kind": "rz",
+          "qubits": [
+            6
+          ],
+          "params": [
+            0.27842106451389714
+          ]
+        },
+        {
+          "id": "rz103",
+          "kind": "rz",
+          "qubits": [
+            7
+          ],
+          "params": [
+            0.4152965172116986
+          ]
+        },
+        {
+          "id": "rz104",
+          "kind": "rz",
+          "qubits": [
+            8
+          ],
+          "params": [
+            0.3587711653316248
+          ]
+        },
+        {
+          "id": "rz105",
+          "kind": "rz",
+          "qubits": [
+            9
+          ],
+          "params": [
+            0.884192827198217
+          ]
+        },
+        {
+          "id": "rz106",
+          "kind": "rz",
+          "qubits": [
+            10
+          ],
+          "params": [
+            0.9577312039639913
+          ]
+        },
+        {
+          "id": "rz107",
+          "kind": "rz",
+          "qubits": [
+            11
+          ],
+          "params": [
+            0.15092090579110895
+          ]
+        },
+        {
+          "id": "rz108",
+          "kind": "rz",
+          "qubits": [
+            12
+          ],
+          "params": [
+            0.17621772849037032
+          ]
+        },
+        {
+          "id": "rz109",
+          "kind": "rz",
+          "qubits": [
+            13
+          ],
+          "params": [
+            0.23195686681953576
+          ]
+        },
+        {
+          "id": "rz110",
+          "kind": "rz",
+          "qubits": [
+            14
+          ],
+          "params": [
+            0.23333608368086112
+          ]
+        },
+        {
+          "id": "rz111",
+          "kind": "rz",
+          "qubits": [
+            15
+          ],
+          "params": [
+            0.4849627303413566
+          ]
+        },
+        {
+          "id": "cx112",
+          "kind": "cx",
+          "qubits": [
+            3,
+            11
+          ]
+        },
+        {
+          "id": "cx113",
+          "kind": "cx",
+          "qubits": [
+            10,
+            12
+          ]
+        },
+        {
+          "id": "cx114",
+          "kind": "cx",
+          "qubits": [
+            13,
+            7
+          ]
+        },
+        {
+          "id": "cx115",
+          "kind": "cx",
+          "qubits": [
+            1,
+            9
+          ]
+        },
+        {
+          "id": "cx116",
+          "kind": "cx",
+          "qubits": [
+            15,
+            8
+          ]
+        },
+        {
+          "id": "cx117",
+          "kind": "cx",
+          "qubits": [
+            6,
+            2
+          ]
+        },
+        {
+          "id": "cx118",
+          "kind": "cx",
+          "qubits": [
+            0,
+            14
+          ]
+        },
+        {
+          "id": "cx119",
+          "kind": "cx",
+          "qubits": [
+            4,
+            5
+          ]
+        },
+        {
+          "id": "rz120",
+          "kind": "rz",
+          "qubits": [
+            0
+          ],
+          "params": [
+            0.3980696305556508
+          ]
+        },
+        {
+          "id": "rz121",
+          "kind": "rz",
+          "qubits": [
+            1
+          ],
+          "params": [
+            0.39412001597536417
+          ]
+        },
+        {
+          "id": "rz122",
+          "kind": "rz",
+          "qubits": [
+            2
+          ],
+          "params": [
+            0.4815228181651947
+          ]
+        },
+        {
+          "id": "rz123",
+          "kind": "rz",
+          "qubits": [
+            3
+          ],
+          "params": [
+            0.4004426305163489
+          ]
+        },
+        {
+          "id": "rz124",
+          "kind": "rz",
+          "qubits": [
+            4
+          ],
+          "params": [
+            0.19060953756680787
+          ]
+        },
+        {
+          "id": "rz125",
+          "kind": "rz",
+          "qubits": [
+            5
+          ],
+          "params": [
+            0.9846676007566093
+          ]
+        },
+        {
+          "id": "rz126",
+          "kind": "rz",
+          "qubits": [
+            6
+          ],
+          "params": [
+            0.4406268683247505
+          ]
+        },
+        {
+          "id": "rz127",
+          "kind": "rz",
+          "qubits": [
+            7
+          ],
+          "params": [
+            0.10992830500046646
+          ]
+        },
+        {
+          "id": "rz128",
+          "kind": "rz",
+          "qubits": [
+            8
+          ],
+          "params": [
+            0.6007272605044812
+          ]
+        },
+        {
+          "id": "rz129",
+          "kind": "rz",
+          "qubits": [
+            9
+          ],
+          "params": [
+            0.1023795977252221
+          ]
+        },
+        {
+          "id": "rz130",
+          "kind": "rz",
+          "qubits": [
+            10
+          ],
+          "params": [
+            0.5667836081330845
+          ]
+        },
+        {
+          "id": "rz131",
+          "kind": "rz",
+          "qubits": [
+            11
+          ],
+          "params": [
+            0.5366186879684356
+          ]
+        },
+        {
+          "id": "rz132",
+          "kind": "rz",
+          "qubits": [
+            12
+          ],
+          "params": [
+            0.9489487585694336
+          ]
+        },
+        {
+          "id": "rz133",
+          "kind": "rz",
+          "qubits": [
+            13
+          ],
+          "params": [
+            0.6137372629754311
+          ]
+        },
+        {
+          "id": "rz134",
+          "kind": "rz",
+          "qubits": [
+            14
+          ],
+          "params": [
+            0.07031557615348971
+          ]
+        },
+        {
+          "id": "rz135",
+          "kind": "rz",
+          "qubits": [
+            15
+          ],
+          "params": [
+            0.20795268277875323
+          ]
+        },
+        {
+          "id": "cx136",
+          "kind": "cx",
+          "qubits": [
+            6,
+            14
+          ]
+        },
+        {
+          "id": "cx137",
+          "kind": "cx",
+          "qubits": [
+            8,
+            15
+          ]
+        },
+        {
+          "id": "cx138",
+          "kind": "cx",
+          "qubits": [
+            13,
+            3
+          ]
+        },
+        {
+          "id": "cx139",
+          "kind": "cx",
+          "qubits": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "cx140",
+          "kind": "cx",
+          "qubits": [
+            7,
+            11
+          ]
+        },
+        {
+          "id": "cx141",
+          "kind": "cx",
+          "qubits": [
+            9,
+            5
+          ]
+        },
+        {
+          "id": "cx142",
+          "kind": "cx",
+          "qubits": [
+            4,
+            10
+          ]
+        },
+        {
+          "id": "cx143",
+          "kind": "cx",
+          "qubits": [
+            2,
+            12
+          ]
+        },
+        {
+          "id": "rz144",
+          "kind": "rz",
+          "qubits": [
+            0
+          ],
+          "params": [
+            0.08588466155616559
+          ]
+        },
+        {
+          "id": "rz145",
+          "kind": "rz",
+          "qubits": [
+            1
+          ],
+          "params": [
+            0.10218761674816845
+          ]
+        },
+        {
+          "id": "rz146",
+          "kind": "rz",
+          "qubits": [
+            2
+          ],
+          "params": [
+            0.3426358382430018
+          ]
+        },
+        {
+          "id": "rz147",
+          "kind": "rz",
+          "qubits": [
+            3
+          ],
+          "params": [
+            0.2647568917171801
+          ]
+        },
+        {
+          "id": "rz148",
+          "kind": "rz",
+          "qubits": [
+            4
+          ],
+          "params": [
+            0.8288553781215605
+          ]
+        },
+        {
+          "id": "rz149",
+          "kind": "rz",
+          "qubits": [
+            5
+          ],
+          "params": [
+            0.1614386105264315
+          ]
+        },
+        {
+          "id": "rz150",
+          "kind": "rz",
+          "qubits": [
+            6
+          ],
+          "params": [
+            0.023095721045248152
+          ]
+        },
+        {
+          "id": "rz151",
+          "kind": "rz",
+          "qubits": [
+            7
+          ],
+          "params": [
+            0.9509855728747021
+          ]
+        },
+        {
+          "id": "rz152",
+          "kind": "rz",
+          "qubits": [
+            8
+          ],
+          "params": [
+            0.5282573950421248
+          ]
+        },
+        {
+          "id": "rz153",
+          "kind": "rz",
+          "qubits": [
+            9
+          ],
+          "params": [
+            0.1466025388990907
+          ]
+        },
+        {
+          "id": "rz154",
+          "kind": "rz",
+          "qubits": [
+            10
+          ],
+          "params": [
+            0.5431724258821143
+          ]
+        },
+        {
+          "id": "rz155",
+          "kind": "rz",
+          "qubits": [
+            11
+          ],
+          "params": [
+            0.027042491422168524
+          ]
+        },
+        {
+          "id": "rz156",
+          "kind": "rz",
+          "qubits": [
+            12
+          ],
+          "params": [
+            0.5281094409383065
+          ]
+        },
+        {
+          "id": "rz157",
+          "kind": "rz",
+          "qubits": [
+            13
+          ],
+          "params": [
+            0.9785012427189728
+          ]
+        },
+        {
+          "id": "rz158",
+          "kind": "rz",
+          "qubits": [
+            14
+          ],
+          "params": [
+            0.8633250302896689
+          ]
+        },
+        {
+          "id": "rz159",
+          "kind": "rz",
+          "qubits": [
+            15
+          ],
+          "params": [
+            0.6961967859078019
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nonlocal16",
+      "num_logical": 16,
+      "ops": [
+        {
+          "id": "h0",
+          "kind": "h",
+          "qubits": [
+            0
+          ]
+        },
+        {
+          "id": "h1",
+          "kind": "h",
+          "qubits": [
+            1
+          ]
+        },
+        {
+          "id": "h2",
+          "kind": "h",
+          "qubits": [
+            2
+          ]
+        },
+        {
+          "id": "h3",
+          "kind": "h",
+          "qubits": [
+            3
+          ]
+        },
+        {
+          "id": "h4",
+          "kind": "h",
+          "qubits": [
+            4
+          ]
+        },
+        {
+          "id": "h5",
+          "kind": "h",
+          "qubits": [
+            5
+          ]
+        },
+        {
+          "id": "h6",
+          "kind": "h",
+          "qubits": [
+            6
+          ]
+        },
+        {
+          "id": "h7",
+          "kind": "h",
+          "qubits": [
+            7
+          ]
+        },
+        {
+          "id": "h8",
+          "kind": "h",
+          "qubits": [
+            8
+          ]
+        },
+        {
+          "id": "h9",
+          "kind": "h",
+          "qubits": [
+            9
+          ]
+        },
+        {
+          "id": "h10",
+          "kind": "h",
+          "qubits": [
+            10
+          ]
+        },
+        {
+          "id": "h11",
+          "kind": "h",
+          "qubits": [
+            11
+          ]
+        },
+        {
+          "id": "h12",
+          "kind": "h",
+          "qubits": [
+            12
+          ]
+        },
+        {
+          "id": "h13",
+          "kind": "h",
+          "qubits": [
+            13
+          ]
+        },
+        {
+          "id": "h14",
+          "kind": "h",
+          "qubits": [
+            14
+          ]
+        },
+        {
+          "id": "h15",
+          "kind": "h",
+          "qubits": [
+            15
+          ]
+        },
+        {
+          "id": "cx16",
+          "kind": "cx",
+          "qubits": [
+            0,
+            8
+          ]
+        },
+        {
+          "id": "cx17",
+          "kind": "cx",
+          "qubits": [
+            1,
+            9
+          ]
+        },
+        {
+          "id": "cx18",
+          "kind": "cx",
+          "qubits": [
+            2,
+            10
+          ]
+        },
+        {
+          "id": "cx19",
+          "kind": "cx",
+          "qubits": [
+            3,
+            11
+          ]
+        },
+        {
+          "id": "cx20",
+          "kind": "cx",
+          "qubits": [
+            4,
+            12
+          ]
+        },
+        {
+          "id": "cx21",
+          "kind": "cx",
+          "qubits": [
+            5,
+            13
+          ]
+        },
+        {
+          "id": "cx22",
+          "kind": "cx",
+          "qubits": [
+            6,
+            14
+          ]
+        },
+        {
+          "id": "cx23",
+          "kind": "cx",
+          "qubits": [
+            7,
+            15
+          ]
+        },
+        {
+          "id": "rz24",
+          "kind": "rz",
+          "qubits": [
+            0
+          ],
+          "params": [
+            0.2
+          ]
+        },
+        {
+          "id": "rz25",
+          "kind": "rz",
+          "qubits": [
+            1
+          ],
+          "params": [
+            0.21000000000000002
+          ]
+        },
+        {
+          "id": "rz26",
+          "kind": "rz",
+          "qubits": [
+            2
+          ],
+          "params": [
+            0.22
+          ]
+        },
+        {
+          "id": "rz27",
+          "kind": "rz",
+          "qubits": [
+            3
+          ],
+          "params": [
+            0.23
+          ]
+        },
+        {
+          "id": "rz28",
+          "kind": "rz",
+          "qubits": [
+            4
+          ],
+          "params": [
+            0.24000000000000002
+          ]
+        },
+        {
+          "id": "rz29",
+          "kind": "rz",
+          "qubits": [
+            5
+          ],
+          "params": [
+            0.25
+          ]
+        },
+        {
+          "id": "rz30",
+          "kind": "rz",
+          "qubits": [
+            6
+          ],
+          "params": [
+            0.26
+          ]
+        },
+        {
+          "id": "rz31",
+          "kind": "rz",
+          "qubits": [
+            7
+          ],
+          "params": [
+            0.27
+          ]
+        },
+        {
+          "id": "rz32",
+          "kind": "rz",
+          "qubits": [
+            8
+          ],
+          "params": [
+            0.28
+          ]
+        },
+        {
+          "id": "rz33",
+          "kind": "rz",
+          "qubits": [
+            9
+          ],
+          "params": [
+            0.29000000000000004
+          ]
+        },
+        {
+          "id": "rz34",
+          "kind": "rz",
+          "qubits": [
+            10
+          ],
+          "params": [
+            0.30000000000000004
+          ]
+        },
+        {
+          "id": "rz35",
+          "kind": "rz",
+          "qubits": [
+            11
+          ],
+          "params": [
+            0.31
+          ]
+        },
+        {
+          "id": "rz36",
+          "kind": "rz",
+          "qubits": [
+            12
+          ],
+          "params": [
+            0.32
+          ]
+        },
+        {
+          "id": "rz37",
+          "kind": "rz",
+          "qubits": [
+            13
+          ],
+          "params": [
+            0.33
+          ]
+        },
+        {
+          "id": "rz38",
+          "kind": "rz",
+          "qubits": [
+            14
+          ],
+          "params": [
+            0.34
+          ]
+        },
+        {
+          "id": "rz39",
+          "kind": "rz",
+          "qubits": [
+            15
+          ],
+          "params": [
+            0.35
+          ]
+        },
+        {
+          "id": "cx40",
+          "kind": "cx",
+          "qubits": [
+            0,
+            3
+          ]
+        },
+        {
+          "id": "cx41",
+          "kind": "cx",
+          "qubits": [
+            2,
+            5
+          ]
+        },
+        {
+          "id": "cx42",
+          "kind": "cx",
+          "qubits": [
+            4,
+            7
+          ]
+        },
+        {
+          "id": "cx43",
+          "kind": "cx",
+          "qubits": [
+            6,
+            9
+          ]
+        },
+        {
+          "id": "cx44",
+          "kind": "cx",
+          "qubits": [
+            8,
+            11
+          ]
+        },
+        {
+          "id": "cx45",
+          "kind": "cx",
+          "qubits": [
+            10,
+            13
+          ]
+        },
+        {
+          "id": "cx46",
+          "kind": "cx",
+          "qubits": [
+            12,
+            15
+          ]
+        },
+        {
+          "id": "cx47",
+          "kind": "cx",
+          "qubits": [
+            14,
+            1
+          ]
+        },
+        {
+          "id": "rz48",
+          "kind": "rz",
+          "qubits": [
+            0
+          ],
+          "params": [
+            0.2
+          ]
+        },
+        {
+          "id": "rz49",
+          "kind": "rz",
+          "qubits": [
+            1
+          ],
+          "params": [
+            0.21000000000000002
+          ]
+        },
+        {
+          "id": "rz50",
+          "kind": "rz",
+          "qubits": [
+            2
+          ],
+          "params": [
+            0.22
+          ]
+        },
+        {
+          "id": "rz51",
+          "kind": "rz",
+          "qubits": [
+            3
+          ],
+          "params": [
+            0.23
+          ]
+        },
+        {
+          "id": "rz52",
+          "kind": "rz",
+          "qubits": [
+            4
+          ],
+          "params": [
+            0.24000000000000002
+          ]
+        },
+        {
+          "id": "rz53",
+          "kind": "rz",
+          "qubits": [
+            5
+          ],
+          "params": [
+            0.25
+          ]
+        },
+        {
+          "id": "rz54",
+          "kind": "rz",
+          "qubits": [
+            6
+          ],
+          "params": [
+            0.26
+          ]
+        },
+        {
+          "id": "rz55",
+          "kind": "rz",
+          "qubits": [
+            7
+          ],
+          "params": [
+            0.27
+          ]
+        },
+        {
+          "id": "rz56",
+          "kind": "rz",
+          "qubits": [
+            8
+          ],
+          "params": [
+            0.28
+          ]
+        },
+        {
+          "id": "rz57",
+          "kind": "rz",
+          "qubits": [
+            9
+          ],
+          "params": [
+            0.29000000000000004
+          ]
+        },
+        {
+          "id": "rz58",
+          "kind": "rz",
+          "qubits": [
+            10
+          ],
+          "params": [
+            0.30000000000000004
+          ]
+        },
+        {
+          "id": "rz59",
+          "kind": "rz",
+          "qubits": [
+            11
+          ],
+          "params": [
+            0.31
+          ]
+        },
+        {
+          "id": "rz60",
+          "kind": "rz",
+          "qubits": [
+            12
+          ],
+          "params": [
+            0.32
+          ]
+        },
+        {
+          "id": "rz61",
+          "kind": "rz",
+          "qubits": [
+            13
+          ],
+          "params": [
+            0.33
+          ]
+        },
+        {
+          "id": "rz62",
+          "kind": "rz",
+          "qubits": [
+            14
+          ],
+          "params": [
+            0.34
+          ]
+        },
+        {
+          "id": "rz63",
+          "kind": "rz",
+          "qubits": [
+            15
+          ],
+          "params": [
+            0.35
+          ]
+        },
+        {
+          "id": "cx64",
+          "kind": "cx",
+          "qubits": [
+            1,
+            6
+          ]
+        },
+        {
+          "id": "cx65",
+          "kind": "cx",
+          "qubits": [
+            3,
+            8
+          ]
+        },
+        {
+          "id": "cx66",
+          "kind": "cx",
+          "qubits": [
+            5,
+            10
+          ]
+        },
+        {
+          "id": "cx67",
+          "kind": "cx",
+          "qubits": [
+            7,
+            12
+          ]
+        },
+        {
+          "id": "cx68",
+          "kind": "cx",
+          "qubits": [
+            9,
+            14
+          ]
+        },
+        {
+          "id": "cx69",
+          "kind": "cx",
+          "qubits": [
+            11,
+            0
+          ]
+        },
+        {
+          "id": "cx70",
+          "kind": "cx",
+          "qubits": [
+            13,
+            2
+          ]
+        },
+        {
+          "id": "cx71",
+          "kind": "cx",
+          "qubits": [
+            15,
+            4
+          ]
+        },
+        {
+          "id": "rz72",
+          "kind": "rz",
+          "qubits": [
+            0
+          ],
+          "params": [
+            0.2
+          ]
+        },
+        {
+          "id": "rz73",
+          "kind": "rz",
+          "qubits": [
+            1
+          ],
+          "params": [
+            0.21000000000000002
+          ]
+        },
+        {
+          "id": "rz74",
+          "kind": "rz",
+          "qubits": [
+            2
+          ],
+          "params": [
+            0.22
+          ]
+        },
+        {
+          "id": "rz75",
+          "kind": "rz",
+          "qubits": [
+            3
+          ],
+          "params": [
+            0.23
+          ]
+        },
+        {
+          "id": "rz76",
+          "kind": "rz",
+          "qubits": [
+            4
+          ],
+          "params": [
+            0.24000000000000002
+          ]
+        },
+        {
+          "id": "rz77",
+          "kind": "rz",
+          "qubits": [
+            5
+          ],
+          "params": [
+            0.25
+          ]
+        },
+        {
+          "id": "rz78",
+          "kind": "rz",
+          "qubits": [
+            6
+          ],
+          "params": [
+            0.26
+          ]
+        },
+        {
+          "id": "rz79",
+          "kind": "rz",
+          "qubits": [
+            7
+          ],
+          "params": [
+            0.27
+          ]
+        },
+        {
+          "id": "rz80",
+          "kind": "rz",
+          "qubits": [
+            8
+          ],
+          "params": [
+            0.28
+          ]
+        },
+        {
+          "id": "rz81",
+          "kind": "rz",
+          "qubits": [
+            9
+          ],
+          "params": [
+            0.29000000000000004
+          ]
+        },
+        {
+          "id": "rz82",
+          "kind": "rz",
+          "qubits": [
+            10
+          ],
+          "params": [
+            0.30000000000000004
+          ]
+        },
+        {
+          "id": "rz83",
+          "kind": "rz",
+          "qubits": [
+            11
+          ],
+          "params": [
+            0.31
+          ]
+        },
+        {
+          "id": "rz84",
+          "kind": "rz",
+          "qubits": [
+            12
+          ],
+          "params": [
+            0.32
+          ]
+        },
+        {
+          "id": "rz85",
+          "kind": "rz",
+          "qubits": [
+            13
+          ],
+          "params": [
+            0.33
+          ]
+        },
+        {
+          "id": "rz86",
+          "kind": "rz",
+          "qubits": [
+            14
+          ],
+          "params": [
+            0.34
+          ]
+        },
+        {
+          "id": "rz87",
+          "kind": "rz",
+          "qubits": [
+            15
+          ],
+          "params": [
+            0.35
+          ]
+        },
+        {
+          "id": "cx88",
+          "kind": "cx",
+          "qubits": [
+            0,
+            7
+          ]
+        },
+        {
+          "id": "cx89",
+          "kind": "cx",
+          "qubits": [
+            2,
+            9
+          ]
+        },
+        {
+          "id": "cx90",
+          "kind": "cx",
+          "qubits": [
+            4,
+            11
+          ]
+        },
+        {
+          "id": "cx91",
+          "kind": "cx",
+          "qubits": [
+            6,
+            13
+          ]
+        },
+        {
+          "id": "cx92",
+          "kind": "cx",
+          "qubits": [
+            8,
+            15
+          ]
+        },
+        {
+          "id": "cx93",
+          "kind": "cx",
+          "qubits": [
+            10,
+            1
+          ]
+        },
+        {
+          "id": "cx94",
+          "kind": "cx",
+          "qubits": [
+            12,
+            3
+          ]
+        },
+        {
+          "id": "cx95",
+          "kind": "cx",
+          "qubits": [
+            14,
+            5
+          ]
+        },
+        {
+          "id": "rz96",
+          "kind": "rz",
+          "qubits": [
+            0
+          ],
+          "params": [
+            0.2
+          ]
+        },
+        {
+          "id": "rz97",
+          "kind": "rz",
+          "qubits": [
+            1
+          ],
+          "params": [
+            0.21000000000000002
+          ]
+        },
+        {
+          "id": "rz98",
+          "kind": "rz",
+          "qubits": [
+            2
+          ],
+          "params": [
+            0.22
+          ]
+        },
+        {
+          "id": "rz99",
+          "kind": "rz",
+          "qubits": [
+            3
+          ],
+          "params": [
+            0.23
+          ]
+        },
+        {
+          "id": "rz100",
+          "kind": "rz",
+          "qubits": [
+            4
+          ],
+          "params": [
+            0.24000000000000002
+          ]
+        },
+        {
+          "id": "rz101",
+          "kind": "rz",
+          "qubits": [
+            5
+          ],
+          "params": [
+            0.25
+          ]
+        },
+        {
+          "id": "rz102",
+          "kind": "rz",
+          "qubits": [
+            6
+          ],
+          "params": [
+            0.26
+          ]
+        },
+        {
+          "id": "rz103",
+          "kind": "rz",
+          "qubits": [
+            7
+          ],
+          "params": [
+            0.27
+          ]
+        },
+        {
+          "id": "rz104",
+          "kind": "rz",
+          "qubits": [
+            8
+          ],
+          "params": [
+            0.28
+          ]
+        },
+        {
+          "id": "rz105",
+          "kind": "rz",
+          "qubits": [
+            9
+          ],
+          "params": [
+            0.29000000000000004
+          ]
+        },
+        {
+          "id": "rz106",
+          "kind": "rz",
+          "qubits": [
+            10
+          ],
+          "params": [
+            0.30000000000000004
+          ]
+        },
+        {
+          "id": "rz107",
+          "kind": "rz",
+          "qubits": [
+            11
+          ],
+          "params": [
+            0.31
+          ]
+        },
+        {
+          "id": "rz108",
+          "kind": "rz",
+          "qubits": [
+            12
+          ],
+          "params": [
+            0.32
+          ]
+        },
+        {
+          "id": "rz109",
+          "kind": "rz",
+          "qubits": [
+            13
+          ],
+          "params": [
+            0.33
+          ]
+        },
+        {
+          "id": "rz110",
+          "kind": "rz",
+          "qubits": [
+            14
+          ],
+          "params": [
+            0.34
+          ]
+        },
+        {
+          "id": "rz111",
+          "kind": "rz",
+          "qubits": [
+            15
+          ],
+          "params": [
+            0.35
+          ]
+        }
+      ]
+    },
+    {
+      "id": "easy_grid16",
+      "num_logical": 16,
+      "ops": [
+        {
+          "id": "h0",
+          "kind": "h",
+          "qubits": [
+            0
+          ]
+        },
+        {
+          "id": "h1",
+          "kind": "h",
+          "qubits": [
+            1
+          ]
+        },
+        {
+          "id": "h2",
+          "kind": "h",
+          "qubits": [
+            2
+          ]
+        },
+        {
+          "id": "h3",
+          "kind": "h",
+          "qubits": [
+            3
+          ]
+        },
+        {
+          "id": "h4",
+          "kind": "h",
+          "qubits": [
+            4
+          ]
+        },
+        {
+          "id": "h5",
+          "kind": "h",
+          "qubits": [
+            5
+          ]
+        },
+        {
+          "id": "h6",
+          "kind": "h",
+          "qubits": [
+            6
+          ]
+        },
+        {
+          "id": "h7",
+          "kind": "h",
+          "qubits": [
+            7
+          ]
+        },
+        {
+          "id": "h8",
+          "kind": "h",
+          "qubits": [
+            8
+          ]
+        },
+        {
+          "id": "h9",
+          "kind": "h",
+          "qubits": [
+            9
+          ]
+        },
+        {
+          "id": "h10",
+          "kind": "h",
+          "qubits": [
+            10
+          ]
+        },
+        {
+          "id": "h11",
+          "kind": "h",
+          "qubits": [
+            11
+          ]
+        },
+        {
+          "id": "h12",
+          "kind": "h",
+          "qubits": [
+            12
+          ]
+        },
+        {
+          "id": "h13",
+          "kind": "h",
+          "qubits": [
+            13
+          ]
+        },
+        {
+          "id": "h14",
+          "kind": "h",
+          "qubits": [
+            14
+          ]
+        },
+        {
+          "id": "h15",
+          "kind": "h",
+          "qubits": [
+            15
+          ]
+        },
+        {
+          "id": "cx16",
+          "kind": "cx",
+          "qubits": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "cx17",
+          "kind": "cx",
+          "qubits": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "cx18",
+          "kind": "cx",
+          "qubits": [
+            2,
+            3
+          ]
+        },
+        {
+          "id": "cx19",
+          "kind": "cx",
+          "qubits": [
+            4,
+            5
+          ]
+        },
+        {
+          "id": "cx20",
+          "kind": "cx",
+          "qubits": [
+            5,
+            6
+          ]
+        },
+        {
+          "id": "cx21",
+          "kind": "cx",
+          "qubits": [
+            6,
+            7
+          ]
+        },
+        {
+          "id": "cx22",
+          "kind": "cx",
+          "qubits": [
+            8,
+            9
+          ]
+        },
+        {
+          "id": "cx23",
+          "kind": "cx",
+          "qubits": [
+            9,
+            10
+          ]
+        },
+        {
+          "id": "cx24",
+          "kind": "cx",
+          "qubits": [
+            10,
+            11
+          ]
+        },
+        {
+          "id": "cx25",
+          "kind": "cx",
+          "qubits": [
+            12,
+            13
+          ]
+        },
+        {
+          "id": "cx26",
+          "kind": "cx",
+          "qubits": [
+            13,
+            14
+          ]
+        },
+        {
+          "id": "cx27",
+          "kind": "cx",
+          "qubits": [
+            14,
+            15
+          ]
+        },
+        {
+          "id": "cx28",
+          "kind": "cx",
+          "qubits": [
+            0,
+            4
+          ]
+        },
+        {
+          "id": "cx29",
+          "kind": "cx",
+          "qubits": [
+            4,
+            8
+          ]
+        },
+        {
+          "id": "cx30",
+          "kind": "cx",
+          "qubits": [
+            8,
+            12
+          ]
+        },
+        {
+          "id": "cx31",
+          "kind": "cx",
+          "qubits": [
+            1,
+            5
+          ]
+        },
+        {
+          "id": "cx32",
+          "kind": "cx",
+          "qubits": [
+            5,
+            9
+          ]
+        },
+        {
+          "id": "cx33",
+          "kind": "cx",
+          "qubits": [
+            9,
+            13
+          ]
+        },
+        {
+          "id": "cx34",
+          "kind": "cx",
+          "qubits": [
+            2,
+            6
+          ]
+        },
+        {
+          "id": "cx35",
+          "kind": "cx",
+          "qubits": [
+            6,
+            10
+          ]
+        },
+        {
+          "id": "cx36",
+          "kind": "cx",
+          "qubits": [
+            10,
+            14
+          ]
+        },
+        {
+          "id": "cx37",
+          "kind": "cx",
+          "qubits": [
+            3,
+            7
+          ]
+        },
+        {
+          "id": "cx38",
+          "kind": "cx",
+          "qubits": [
+            7,
+            11
+          ]
+        },
+        {
+          "id": "cx39",
+          "kind": "cx",
+          "qubits": [
+            11,
+            15
+          ]
+        }
+      ]
+    }
+  ]
+}

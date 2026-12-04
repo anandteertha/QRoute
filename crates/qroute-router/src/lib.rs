@@ -2,6 +2,7 @@
 
 mod dag;
 mod distance;
+mod proptest;
 mod sabre;
 
 pub use sabre::{route, EmittedOp, RouteOutcome, RouterConfig};
