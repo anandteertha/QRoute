@@ -29,12 +29,13 @@ Still no adaptive win, but baselines improve slightly once budget is not wasted 
 
 Fixtures added: `pilot_batch_8q.json`, `line16.json`, `heavyhex_like16.json`.
 
-## Scheduler fix
+## Scheduler fixes
 
-Stage-B now skips circuits whose Stage-A incumbent has `status=ok_no_2q` **or** `swap_count==0` under the fixed initial layout (spec: skip provably optimal / no-2q).
+- Stage-B skips circuits whose Stage-A incumbent has `status=ok_no_2q` **or** `swap_count==0` under the fixed initial layout.
+- Stage-A on the Rust backend uses `qroute trials` (one process for the whole batch) to cut spawn overhead; Stage-B still dispatches per trial.
 
 ## Next
 
 1. Semantic / property tests (Aer operator checks on tiny circuits; random connected graphs).
-2. Cut subprocess overhead (keep-alive / multi-trial CLI) so budgets measure routing work, not process spawn.
+2. Optional Stage-B batching / release binary defaults for lower overhead.
 3. Harder workloads with real seed-to-seed \(J\) variance before claiming scheduler gains.

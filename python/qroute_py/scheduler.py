@@ -166,21 +166,53 @@ def run_scheduler(
     sched_overhead = 0.0
 
     # Stage A — one valid incumbent per circuit.
-    for circuit in circuits:
+    # For the Rust backend, batch Stage-A trials in one process to avoid N spawns.
+    if trial_fn is None and config.trial_backend == "rust":
+        from .rust_adapter import run_rust_trials_batch
+
         t0 = time.process_time()
-        result = do_trial(circuit, 0)
-        charge = _charge_ms(result, config.tau_min_ms)
-        used_cpu += charge
-        sched_overhead += max(0.0, (time.process_time() - t0) * 1000.0 - charge)
-        incumbents[circuit.id] = Incumbent(result=result, n_extra=0, ema_tau=charge)
-        records.append(
-            trial_to_record(
-                result,
-                old_j=None,
-                accepted=True,
-                cumulative_cpu_ms=used_cpu,
-            )
+        jobs = [
+            (c, _seed_stream(config.root_seed, c.id, 0), layouts[c.id]) for c in circuits
+        ]
+        stage_a_results = run_rust_trials_batch(
+            jobs,
+            hardware,
+            heuristic=config.heuristic,
         )
+        batch_overhead = max(0.0, (time.process_time() - t0) * 1000.0)
+        for result in stage_a_results:
+            charge = _charge_ms(result, config.tau_min_ms)
+            used_cpu += charge
+            incumbents[result.circuit_id] = Incumbent(
+                result=result, n_extra=0, ema_tau=charge
+            )
+            records.append(
+                trial_to_record(
+                    result,
+                    old_j=None,
+                    accepted=True,
+                    cumulative_cpu_ms=used_cpu,
+                )
+            )
+        charged = sum(_charge_ms(r, config.tau_min_ms) for r in stage_a_results)
+        sched_overhead += max(0.0, batch_overhead - charged)
+        notes.append(f"rust Stage-A batched ({len(stage_a_results)} trials, one process)")
+    else:
+        for circuit in circuits:
+            t0 = time.process_time()
+            result = do_trial(circuit, 0)
+            charge = _charge_ms(result, config.tau_min_ms)
+            used_cpu += charge
+            sched_overhead += max(0.0, (time.process_time() - t0) * 1000.0 - charge)
+            incumbents[circuit.id] = Incumbent(result=result, n_extra=0, ema_tau=charge)
+            records.append(
+                trial_to_record(
+                    result,
+                    old_j=None,
+                    accepted=True,
+                    cumulative_cpu_ms=used_cpu,
+                )
+            )
 
     if used_cpu > config.cpu_ms:
         notes.append("budget exhausted during mandatory initial routes")

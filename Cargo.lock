@@ -176,6 +176,7 @@ dependencies = [
  "clap",
  "qroute-core",
  "qroute-router",
+ "serde",
  "serde_json",
 ]
 

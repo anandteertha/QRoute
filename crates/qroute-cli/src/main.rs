@@ -1,9 +1,11 @@
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
 use qroute_core::{load_batch, load_hardware, Circuit};
 use qroute_router::{run_trial, TrialConfig};
+use serde::Deserialize;
 use serde_json::json;
 
 #[derive(Parser, Debug)]
@@ -49,6 +51,31 @@ enum Commands {
         #[arg(long, default_value_t = 42)]
         seed: u64,
     },
+    /// Run many seeded trials in one process (cuts Python subprocess spawn cost).
+    Trials {
+        /// JSON file: { "jobs": [ { "circuit": {...}, "seed": 1, "initial_layout": {...}? } ] }
+        #[arg(long)]
+        jobs: PathBuf,
+        #[arg(long)]
+        hardware: PathBuf,
+        #[arg(long, default_value = "basic")]
+        heuristic: String,
+    },
+}
+
+#[derive(Debug, Deserialize)]
+struct TrialJob {
+    circuit: Circuit,
+    seed: u64,
+    #[serde(default)]
+    initial_layout: Option<HashMap<String, usize>>,
+    #[serde(default)]
+    heuristic: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct TrialJobsFile {
+    jobs: Vec<TrialJob>,
 }
 
 fn main() -> ExitCode {
@@ -68,6 +95,11 @@ fn main() -> ExitCode {
             hardware,
             seed,
         } => compile_batch(circuits, hardware, seed),
+        Commands::Trials {
+            jobs,
+            hardware,
+            heuristic,
+        } => trials_batch(jobs, hardware, heuristic),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -158,5 +190,28 @@ fn compile_batch(
         out.push(run_trial(c, &hw, &cfg)?);
     }
     println!("{}", serde_json::to_string_pretty(&json!(out))?);
+    Ok(())
+}
+
+fn trials_batch(
+    jobs_path: PathBuf,
+    hardware: PathBuf,
+    default_heuristic: String,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let hw = load_hardware(&hardware)?;
+    let file: TrialJobsFile = serde_json::from_str(&std::fs::read_to_string(jobs_path)?)?;
+    let mut out = Vec::with_capacity(file.jobs.len());
+    for job in file.jobs {
+        job.circuit.validate()?;
+        let cfg = TrialConfig {
+            seed: job.seed,
+            heuristic: job.heuristic.unwrap_or_else(|| default_heuristic.clone()),
+            initial_layout: job.initial_layout,
+            lookahead: 20,
+            lambda: 0.5,
+        };
+        out.push(run_trial(&job.circuit, &hw, &cfg)?);
+    }
+    println!("{}", serde_json::to_string(&out)?);
     Ok(())
 }

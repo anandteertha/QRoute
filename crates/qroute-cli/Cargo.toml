@@ -15,4 +15,5 @@ path = "src/main.rs"
 clap = { workspace = true }
 qroute-core = { workspace = true }
 qroute-router = { workspace = true }
+serde = { workspace = true }
 serde_json = { workspace = true }

@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
-from typing import Any
+from typing import Any, Sequence
 
 from .ir import Circuit, Hardware
 from .metrics import RouteMetrics
@@ -70,47 +70,71 @@ def _hardware_to_json_obj(hardware: Hardware) -> dict[str, Any]:
     }
 
 
-def run_rust_trial(
-    circuit: Circuit,
+def _payload_to_result(payload: dict[str, Any], *, cpu_ms: float, wall_ms: float) -> TrialResult:
+    metrics = RouteMetrics(
+        n2=int(payload["n2"]),
+        d2=int(payload["d2"]),
+        swap_count=int(payload["swap_count"]),
+        l_cost=float(payload["l_cost"]),
+        j=float(payload["j"]),
+        n2_input=int(payload.get("n2_input", 1)),
+        d2_input=int(payload.get("d2_input", 1)),
+        l_ref=float(payload.get("l_ref", 1.0)),
+    )
+    return TrialResult(
+        circuit_id=str(payload["circuit_id"]),
+        seed=int(payload["seed"]),
+        cpu_ms=float(payload.get("cpu_ms", cpu_ms)),
+        wall_ms=float(payload.get("wall_ms", wall_ms)),
+        metrics=metrics,
+        initial_layout={int(k): int(v) for k, v in payload["initial_layout"].items()},
+        final_layout={int(k): int(v) for k, v in payload["final_layout"].items()},
+        status=str(payload.get("status", "ok")),
+        routed_ops=int(payload.get("routed_ops", 0)),
+    )
+
+
+def run_rust_trials_batch(
+    jobs: Sequence[tuple[Circuit, int, dict[int, int]]],
     hardware: Hardware,
     *,
-    seed: int,
-    initial_layout: dict[int, int] | None = None,
     heuristic: str = "basic",
     bin_path: Path | None = None,
-    weights: tuple[float, float, float] = (0.4, 0.2, 0.4),
-) -> TrialResult:
-    """Run one Rust router trial via `qroute trial` JSON output.
+) -> list[TrialResult]:
+    """Run many trials in one `qroute trials` process.
 
-    Note: the Rust CLI currently scores with its own DEFAULT_WEIGHTS; `weights`
-    is accepted for API symmetry with the Qiskit adapter and checked lightly.
+    Each job is (circuit, seed, initial_layout).
     """
-    _ = weights  # CLI uses crate defaults; keep signature aligned with Sabre adapter.
+    if not jobs:
+        return []
     qroute = bin_path or find_qroute_bin()
-    layout = initial_layout or {i: i for i in range(circuit.num_logical)}
-    layout_json = json.dumps({str(k): int(v) for k, v in layout.items()})
-
-    # Write ephemeral single-circuit / hardware JSON next to the binary cwd root.
     tmp_dir = ROOT / "runs" / "rust_trials"
     tmp_dir.mkdir(parents=True, exist_ok=True)
-    circ_path = tmp_dir / f"{circuit.id}_{seed}.circuit.json"
-    hw_path = tmp_dir / f"{hardware.id}_{seed}.hardware.json"
-    circ_path.write_text(json.dumps(_circuit_to_json_obj(circuit)), encoding="utf-8")
+    stamp = int(time.time() * 1000)
+    jobs_path = tmp_dir / f"jobs_{stamp}.json"
+    hw_path = tmp_dir / f"hardware_{stamp}.json"
+    payload_jobs = []
+    for circuit, seed, layout in jobs:
+        payload_jobs.append(
+            {
+                "circuit": _circuit_to_json_obj(circuit),
+                "seed": int(seed),
+                "initial_layout": {str(k): int(v) for k, v in layout.items()},
+                "heuristic": heuristic,
+            }
+        )
+    jobs_path.write_text(json.dumps({"jobs": payload_jobs}), encoding="utf-8")
     hw_path.write_text(json.dumps(_hardware_to_json_obj(hardware)), encoding="utf-8")
 
     cmd = [
         str(qroute),
-        "trial",
-        "--circuit",
-        str(circ_path),
+        "trials",
+        "--jobs",
+        str(jobs_path),
         "--hardware",
         str(hw_path),
-        "--seed",
-        str(int(seed)),
         "--heuristic",
         heuristic,
-        "--layout-json",
-        layout_json,
     ]
     wall0 = time.perf_counter()
     cpu0 = time.process_time()
@@ -128,32 +152,38 @@ def run_rust_trial(
     cpu_ms = (time.process_time() - cpu0) * 1000.0
     if proc.returncode != 0:
         raise RustAdapterError(
-            f"qroute trial failed ({proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}"
+            f"qroute trials failed ({proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}"
         )
     try:
-        payload = json.loads(proc.stdout)
+        payloads = json.loads(proc.stdout)
     except json.JSONDecodeError as exc:
-        raise RustAdapterError(f"invalid JSON from qroute: {proc.stdout[:500]}") from exc
+        raise RustAdapterError(f"invalid JSON from qroute trials: {proc.stdout[:500]}") from exc
+    if not isinstance(payloads, list) or len(payloads) != len(jobs):
+        raise RustAdapterError(
+            f"expected {len(jobs)} trial results, got {type(payloads)} len={getattr(payloads, '__len__', lambda: '?')()}"
+        )
+    # Spread measured spawn+compute time across jobs as a fallback; prefer per-trial CLI times.
+    share_wall = wall_ms / max(1, len(payloads))
+    share_cpu = cpu_ms / max(1, len(payloads))
+    return [_payload_to_result(p, cpu_ms=share_cpu, wall_ms=share_wall) for p in payloads]
 
-    metrics = RouteMetrics(
-        n2=int(payload["n2"]),
-        d2=int(payload["d2"]),
-        swap_count=int(payload["swap_count"]),
-        l_cost=float(payload["l_cost"]),
-        j=float(payload["j"]),
-        n2_input=int(payload.get("n2_input", 1)),
-        d2_input=int(payload.get("d2_input", 1)),
-        l_ref=float(payload.get("l_ref", 1.0)),
-    )
-    # Prefer CLI-reported timings when present; otherwise use subprocess wrappers.
-    return TrialResult(
-        circuit_id=str(payload["circuit_id"]),
-        seed=int(payload["seed"]),
-        cpu_ms=float(payload.get("cpu_ms", cpu_ms)),
-        wall_ms=float(payload.get("wall_ms", wall_ms)),
-        metrics=metrics,
-        initial_layout={int(k): int(v) for k, v in payload["initial_layout"].items()},
-        final_layout={int(k): int(v) for k, v in payload["final_layout"].items()},
-        status=str(payload.get("status", "ok")),
-        routed_ops=int(payload.get("routed_ops", 0)),
-    )
+
+def run_rust_trial(
+    circuit: Circuit,
+    hardware: Hardware,
+    *,
+    seed: int,
+    initial_layout: dict[int, int] | None = None,
+    heuristic: str = "basic",
+    bin_path: Path | None = None,
+    weights: tuple[float, float, float] = (0.4, 0.2, 0.4),
+) -> TrialResult:
+    """Run one Rust router trial (thin wrapper over the batch API)."""
+    _ = weights
+    layout = initial_layout or {i: i for i in range(circuit.num_logical)}
+    return run_rust_trials_batch(
+        [(circuit, seed, layout)],
+        hardware,
+        heuristic=heuristic,
+        bin_path=bin_path,
+    )[0]
