@@ -24,6 +24,12 @@ class Incumbent:
     ema_delta: float = 0.0
     ema_tau: float = 0.0
     last_delta: float = 0.0
+    # Cumulative Stage-B statistics for a less forgetful improvement rate.
+    sum_delta: float = 0.0
+    sum_tau: float = 0.0
+    n_improve: int = 0
+    since_improve: int = 0
+    spent_cpu_ms: float = 0.0
 
 
 @dataclass
@@ -184,7 +190,7 @@ def run_scheduler(
             charge = _charge_ms(result, config.tau_min_ms)
             used_cpu += charge
             incumbents[result.circuit_id] = Incumbent(
-                result=result, n_extra=0, ema_tau=charge
+                result=result, n_extra=0, ema_tau=charge, spent_cpu_ms=charge
             )
             records.append(
                 trial_to_record(
@@ -204,7 +210,9 @@ def run_scheduler(
             charge = _charge_ms(result, config.tau_min_ms)
             used_cpu += charge
             sched_overhead += max(0.0, (time.process_time() - t0) * 1000.0 - charge)
-            incumbents[circuit.id] = Incumbent(result=result, n_extra=0, ema_tau=charge)
+            incumbents[circuit.id] = Incumbent(
+                result=result, n_extra=0, ema_tau=charge, spent_cpu_ms=charge
+            )
             records.append(
                 trial_to_record(
                     result,
@@ -296,7 +304,14 @@ def run_scheduler(
         accepted = result.metrics.j < old_j - 1e-15
         if accepted:
             inc.result = result
+            inc.n_improve += 1
+            inc.since_improve = 0
+        else:
+            inc.since_improve += 1
         inc.n_extra += 1
+        inc.spent_cpu_ms += charge
+        inc.sum_delta += delta
+        inc.sum_tau += charge
         a = config.ema_alpha
         inc.last_delta = delta
         inc.ema_delta = (1 - a) * inc.ema_delta + a * delta
@@ -338,6 +353,12 @@ def _priority(
     kappa: float,
     tau_min_ms: float,
 ) -> float:
+    """UCB-inspired priority (EMA exploit + exploration).
+
+    A cumulative/stale variant was tried on the 16q smoke and *regressed*
+    versus this EMA form (see docs/ablation_16q.md). Keep cumulative stats
+    on the incumbent for telemetry, but decide with EMA + UCB explore.
+    """
     inc = incumbents[cid]
     tau = max(inc.ema_tau, tau_min_ms)
     exploit = inc.ema_delta / tau
@@ -364,14 +385,7 @@ def _choose_circuit(
     if policy == "fixed":
         # Prefer circuits furthest below their equal CPU share target.
         def deficit(cid: str) -> float:
-            spent = sum(
-                # approximate from ema_tau * trials
-                incumbents[cid].ema_tau * (1 + incumbents[cid].n_extra)
-                for _ in [0]
-            )
-            # Better: use cumulative from n_extra and first tau proxy.
-            approx = incumbents[cid].result.cpu_ms + incumbents[cid].n_extra * incumbents[cid].ema_tau
-            return fixed_shares[cid] - approx
+            return fixed_shares[cid] - incumbents[cid].spent_cpu_ms
 
         return max(eligible, key=lambda cid: (deficit(cid), -eligible.index(cid)))
     if policy in {"adaptive", "adaptive_no_explore"}:
