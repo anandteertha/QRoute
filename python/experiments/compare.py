@@ -73,6 +73,7 @@ def run_pilot(config_path: Path) -> dict[str, Any]:
                         kappa=float(raw.get("kappa", 0.05)),
                         ema_alpha=float(raw.get("ema_alpha", 0.3)),
                         explore_every=int(raw.get("explore_every", 10)),
+                        trial_backend=raw.get("trial_backend", "qiskit"),
                     ),
                 )
                 summary = summarize_result(result)

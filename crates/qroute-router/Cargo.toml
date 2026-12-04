@@ -10,3 +10,6 @@ description = "SABRE-inspired seeded routing trials for QRoute"
 [dependencies]
 qroute-core = { workspace = true }
 thiserror = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+rand = { workspace = true }

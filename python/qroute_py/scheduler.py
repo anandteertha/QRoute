@@ -14,6 +14,7 @@ from .qiskit_adapter import TrialResult, run_sabre_trial, trial_to_record, trivi
 
 
 PolicyName = Literal["fixed", "random", "adaptive", "round_robin", "adaptive_no_explore"]
+TrialBackend = Literal["qiskit", "rust"]
 
 
 @dataclass
@@ -39,6 +40,7 @@ class ScheduleConfig:
     weights: tuple[float, float, float] = (0.4, 0.2, 0.4)
     # Safety cap so zero-resolution timers cannot create an infinite Stage-B loop.
     max_extra_trials: int = 10_000
+    trial_backend: TrialBackend = "qiskit"
 
 
 def _charge_ms(result: TrialResult, tau_min_ms: float) -> float:
@@ -81,7 +83,19 @@ def _default_trial(
     *,
     heuristic: str,
     weights: tuple[float, float, float],
+    trial_backend: TrialBackend = "qiskit",
 ) -> TrialResult:
+    if trial_backend == "rust":
+        from .rust_adapter import run_rust_trial
+
+        return run_rust_trial(
+            circuit,
+            hardware,
+            seed=seed,
+            initial_layout=initial_layout,
+            heuristic=heuristic,
+            weights=weights,
+        )
     return run_sabre_trial(
         circuit,
         hardware,
@@ -125,6 +139,7 @@ def run_scheduler(
                 layouts[circuit.id],
                 heuristic=config.heuristic,
                 weights=config.weights,
+                trial_backend=config.trial_backend,
             )
         return trial_fn(circuit, hardware, seed, layouts[circuit.id])
 

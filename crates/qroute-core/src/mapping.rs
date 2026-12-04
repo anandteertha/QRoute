@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use crate::error::CoreError;
 
 /// Injective logical -> physical mapping with tracked idle physical slots.
@@ -9,20 +11,55 @@ pub struct Mapping {
 
 impl Mapping {
     pub fn trivial(num_logical: usize, num_physical: usize) -> Result<Self, CoreError> {
+        let layout = (0..num_logical).map(|i| (i, i)).collect::<HashMap<_, _>>();
+        Self::from_layout(num_logical, num_physical, &layout)
+    }
+
+    pub fn from_layout(
+        num_logical: usize,
+        num_physical: usize,
+        layout: &HashMap<usize, usize>,
+    ) -> Result<Self, CoreError> {
         if num_logical > num_physical {
             return Err(CoreError::InvalidInput(
-                "not enough physical qubits for trivial mapping".into(),
+                "not enough physical qubits for mapping".into(),
+            ));
+        }
+        if layout.len() != num_logical {
+            return Err(CoreError::InvalidInput(
+                "layout must assign every logical qubit".into(),
             ));
         }
         let mut m = Self {
             logical_to_physical: vec![None; num_logical],
             physical_to_logical: vec![None; num_physical],
         };
-        for i in 0..num_logical {
-            m.logical_to_physical[i] = Some(i);
-            m.physical_to_logical[i] = Some(i);
+        for (&logical, &physical) in layout {
+            if logical >= num_logical || physical >= num_physical {
+                return Err(CoreError::InvalidInput(
+                    "layout index out of range".into(),
+                ));
+            }
+            if m.physical_to_logical[physical].is_some() {
+                return Err(CoreError::InvalidInput(
+                    "layout is not injective".into(),
+                ));
+            }
+            m.logical_to_physical[logical] = Some(physical);
+            m.physical_to_logical[physical] = Some(logical);
+        }
+        if !m.is_injective() {
+            return Err(CoreError::InvalidInput("layout is not injective".into()));
         }
         Ok(m)
+    }
+
+    pub fn num_logical(&self) -> usize {
+        self.logical_to_physical.len()
+    }
+
+    pub fn num_physical(&self) -> usize {
+        self.physical_to_logical.len()
     }
 
     pub fn physical_of(&self, logical: usize) -> Option<usize> {
@@ -31,6 +68,16 @@ impl Mapping {
 
     pub fn logical_of(&self, physical: usize) -> Option<usize> {
         self.physical_to_logical.get(physical).copied().flatten()
+    }
+
+    pub fn to_layout(&self) -> HashMap<usize, usize> {
+        let mut out = HashMap::new();
+        for (logical, slot) in self.logical_to_physical.iter().enumerate() {
+            if let Some(physical) = slot {
+                out.insert(logical, *physical);
+            }
+        }
+        out
     }
 
     pub fn apply_swap(&mut self, p: usize, q: usize) -> Result<(), CoreError> {
@@ -53,7 +100,9 @@ impl Mapping {
     pub fn is_injective(&self) -> bool {
         let mut seen = vec![false; self.physical_to_logical.len()];
         for slot in &self.logical_to_physical {
-            let Some(p) = slot else { return false };
+            let Some(p) = slot else {
+                return false;
+            };
             if *p >= seen.len() || seen[*p] {
                 return false;
             }

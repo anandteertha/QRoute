@@ -6,7 +6,7 @@ QRoute treats routing search as a **resource-allocation** problem: under a share
 
 Repository: https://github.com/anandteertha/QRoute
 
-**Status (2026-12-04):** Week-1 Python pilot complete. Adaptive did **not** beat fixed/random on the toy 4-qubit batch (null/negative). **Conditional GO** on the Rust router as a separable E2 engineering track — see [`docs/week1_pilot_decision.md`](docs/week1_pilot_decision.md).
+**Status (2026-12-04):** Week-1 Python pilot complete (adaptive null/negative on toy batch). Rust SABRE-inspired frontier router + stall fallback is implemented; Python scheduler can dispatch `trial_backend: rust` via the `qroute trial` CLI. See [`docs/week1_pilot_decision.md`](docs/week1_pilot_decision.md).
 
 ## Research question
 
@@ -21,8 +21,8 @@ Primary metric: paired mean normalized ranking proxy \(J\) at matched CPU budget
 | `python/qroute_py` | JSON IR, metrics \(J\), Qiskit Sabre adapter, budget scheduler |
 | `python/experiments` | Policy comparison runner (E1) |
 | `crates/qroute-core` | Rust IR / hardware / mapping / metrics |
-| `crates/qroute-router` | Rust trial engine (**stub** → SABRE-inspired next) |
-| `crates/qroute-cli` | `qroute validate` / stub `compile` |
+| `crates/qroute-router` | SABRE-inspired frontier router + stall fallback |
+| `crates/qroute-cli` | `qroute validate` / `trial` / `compile` |
 | `benchmarks/` | Synthetic hardware + small circuit fixtures |
 | `configs/pilot.yaml` | Preregistered pilot settings |
 | `docs/week1_pilot_decision.md` | Pilot numbers + Rust go/no-go |
@@ -44,7 +44,9 @@ Rust (Cargo 1.89+):
 
 ```powershell
 cargo test --workspace
+cargo build -p qroute-cli
 cargo run -p qroute-cli -- validate --circuits benchmarks/circuits/pilot_batch.json --hardware benchmarks/hardware/line8.json
+cargo run -p qroute-cli -- trial --circuit benchmarks/circuits/pilot_batch.json --hardware benchmarks/hardware/line8.json --circuit-id ghz4 --seed 11
 ```
 
 ## Commands
@@ -56,15 +58,18 @@ pytest -q python/qroute_py/tests
 
 # Week-1 E1 pilot (Qiskit Sabre + scheduler)
 python -m experiments.compare --config configs/pilot.yaml
+
+# E2 smoke (Rust trial backend + same scheduler)
+python -m experiments.compare --config configs/pilot_rust.yaml
 ```
 
-Raw pilot outputs: `benchmarks/results/pilot/` (gitignored). Decision write-up is committed under `docs/`.
+Raw pilot outputs: `benchmarks/results/pilot*` (gitignored). Decision write-up is committed under `docs/`.
 
 ## Path forward
 
-1. **Now:** implement real Rust frontier/lookahead router + stall fallback; keep Python scheduler as policy owner.
-2. **Then:** subprocess/JSON trial backend so E2 reuses the same scheduler against Rust trials.
-3. **Before claims:** expand E1 (larger circuits/topologies/seeds) and only then test adaptive vs baselines on Rust at matched CPU.
+1. **Done:** Rust frontier/lookahead router + stall fallback; Python `trial_backend: rust` via subprocess JSON.
+2. **Next:** expand fixtures (8/16-qubit, grid/heavy-hex-like), add router property tests / semantic checks, profile Rust trial cost vs Qiskit.
+3. **Before claims:** held-out adaptive vs baseline comparison on Rust at matched CPU; keep publishing honest null/negative findings.
 
 Negative scheduler findings remain publishable; do not claim a ≥5% \(J\) win from the toy pilot.
 
