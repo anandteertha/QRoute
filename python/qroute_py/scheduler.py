@@ -13,7 +13,14 @@ from .ir import Circuit, Hardware
 from .qiskit_adapter import TrialResult, run_sabre_trial, trial_to_record, trivial_layout
 
 
-PolicyName = Literal["fixed", "random", "adaptive", "round_robin", "adaptive_no_explore"]
+PolicyName = Literal[
+    "fixed",
+    "random",
+    "adaptive",
+    "round_robin",
+    "adaptive_no_explore",
+    "stay_on_winner",
+]
 TrialBackend = Literal["qiskit", "rust"]
 
 
@@ -47,6 +54,8 @@ class ScheduleConfig:
     # Safety cap so zero-resolution timers cannot create an infinite Stage-B loop.
     max_extra_trials: int = 10_000
     trial_backend: TrialBackend = "qiskit"
+    # For stay_on_winner: how many follow-up pulls after an improvement (large ≈ sticky).
+    winner_bonus_pulls: int = 10**9
 
 
 def _charge_ms(result: TrialResult, tau_min_ms: float) -> float:
@@ -244,6 +253,8 @@ def run_scheduler(
     dispatch_count = 0
     circuit_by_id = {c.id: c for c in circuits}
     order = [c.id for c in circuits]
+    hot_cid: str | None = None
+    hot_left = 0
 
     # Stage B — optional second pass then adaptive/fixed/random allocation.
     while True:
@@ -266,26 +277,36 @@ def run_scheduler(
             notes.append("no eligible circuits within remaining budget reserve")
             break
 
-        chosen = _choose_circuit(
-            policy=config.policy,
-            eligible=eligible,
-            incumbents=incumbents,
-            rng=rng,
-            dispatch_count=dispatch_count,
-            kappa=config.kappa,
-            tau_min_ms=config.tau_min_ms,
-            explore_every=config.explore_every,
-            fixed_shares=_fixed_targets(order, config, used_cpu, mean_tau),
-        )
+        if (
+            config.policy == "stay_on_winner"
+            and hot_cid in eligible
+            and hot_left > 0
+        ):
+            chosen = hot_cid
+            hot_left -= 1
+        else:
+            chosen = _choose_circuit(
+                policy="fixed" if config.policy == "stay_on_winner" else config.policy,
+                eligible=eligible,
+                incumbents=incumbents,
+                rng=rng,
+                dispatch_count=dispatch_count,
+                kappa=config.kappa,
+                tau_min_ms=config.tau_min_ms,
+                explore_every=config.explore_every,
+                fixed_shares=_fixed_targets(order, config, used_cpu, mean_tau),
+            )
+            if config.policy == "stay_on_winner":
+                hot_cid, hot_left = None, 0
         decisions.append(
             {
                 "dispatch": dispatch_count,
                 "chosen": chosen,
                 "eligible": list(eligible),
-                "remaining_cpu_ms": remaining,
                 "priority": _priority(chosen, incumbents, dispatch_count, config.kappa, config.tau_min_ms)
                 if config.policy.startswith("adaptive")
                 else None,
+                "remaining_cpu_ms": remaining,
             }
         )
 
@@ -306,8 +327,13 @@ def run_scheduler(
             inc.result = result
             inc.n_improve += 1
             inc.since_improve = 0
+            if config.policy == "stay_on_winner":
+                hot_cid = chosen
+                hot_left = int(config.winner_bonus_pulls)
         else:
             inc.since_improve += 1
+            if config.policy == "stay_on_winner" and chosen == hot_cid:
+                hot_cid, hot_left = None, 0
         inc.n_extra += 1
         inc.spent_cpu_ms += charge
         inc.sum_delta += delta

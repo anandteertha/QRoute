@@ -6,7 +6,7 @@ QRoute treats routing search as a **resource-allocation** problem: under a share
 
 Repository: https://github.com/anandteertha/QRoute
 
-**Status (2026-12-04):** Week-1 Python pilot complete (adaptive null/negative on toy batch). Rust SABRE-inspired frontier router + stall fallback is implemented; Python scheduler can dispatch `trial_backend: rust` via the `qroute trial` CLI. See [`docs/week1_pilot_decision.md`](docs/week1_pilot_decision.md).
+**Status (2026-12-04):** Rust router + E2 harness working. Adaptive scheduling has **no deployable win** on current workloads; oracle analysis shows only ~0.05 online headroom vs **fixed** at 4×. Default recommendation: `fixed`. See [`docs/oracle_analysis.md`](docs/oracle_analysis.md).
 
 ## Research question
 
@@ -67,6 +67,10 @@ python -m experiments.compare --config configs/pilot_rust_16q.yaml
 
 # Seed-to-seed J variance probe
 python -m experiments.seed_variance --circuits benchmarks/circuits/pilot_batch_16q.json --hardware benchmarks/hardware/grid4x4.json --seeds 12
+
+# Offline trial library + oracle / policy simulation
+python -m experiments.trial_library --trials 32
+python -m experiments.oracle_sim --multiplier 4
 ```
 
 Raw pilot outputs: `benchmarks/results/pilot*` (gitignored). Decision write-up is committed under `docs/`.

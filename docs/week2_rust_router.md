@@ -26,10 +26,19 @@ See [`seed_variance.md`](seed_variance.md). Hard 16q circuits show std(\(J\)) �
 
 ## Ablation (16q @ 4×, 5 seeds)
 
-See [`ablation_16q.md`](ablation_16q.md). **fixed** best (2.431); best adaptive κ ≈ tied; **adaptive_no_explore** much worse (2.641). Exploration helps; current adaptive priority still does not beat equal shares.
+See [`ablation_16q.md`](ablation_16q.md). **fixed** best (2.431); best adaptive κ ≈ tied; **adaptive_no_explore** much worse (2.641).
+
+## Oracle analysis (decisive)
+
+See [`oracle_analysis.md`](oracle_analysis.md). On a 32-trial library:
+
+- **oracle_offline** ≪ fixed (reorder seeds) — large but not online-realizable
+- **oracle_online** beats fixed by ~0.05 at 4× (omniscient arm choice)
+- **No heuristic beaten fixed at 4×** (adaptive/gap/stay-on-winner/…)
+- MVP default recommendation: **`fixed`**
 
 ## Next
 
-1. Improve the Stage-B signal (credit rare improvements more sharply; reduce wall-timer noise in τ).
-2. Stage-B multi-trial batching / persistent worker.
-3. Held-out topologies and ≥10 seeds only after a priority change beats fixed on the training 16q set.
+1. Seek a cheap foresight proxy that approaches oracle_online without reordering.
+2. Stage-B multi-trial batching / persistent worker for cleaner timing.
+3. Held-out topologies only after an online policy beats fixed on the library *and* a live resmoke.
